@@ -34,3 +34,46 @@ func TestGeminiThinksLittle(t *testing.T) {
 		t.Fatalf("others: %v", got)
 	}
 }
+
+// A thinking model on a home server is asked to skip its hidden reasoning; a server that
+// refuses the setting is asked again without it; hosted APIs are left alone.
+func TestThinkingOff(t *testing.T) {
+	var seen []string
+	reject := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var got map[string]any
+		json.NewDecoder(r.Body).Decode(&got)
+		e, _ := got["reasoning_effort"].(string)
+		seen = append(seen, e)
+		if reject && e != "" {
+			w.WriteHeader(http.StatusBadRequest)
+			w.Write([]byte(`{"error":{"message":"unknown field reasoning_effort"}}`))
+			return
+		}
+		w.Write([]byte(`{"choices":[{"message":{"role":"assistant","content":"ok"}}]}`))
+	}))
+	defer srv.Close()
+	ask := func(c *Client, model string) {
+		seen = nil
+		if _, _, err := c.Complete(context.Background(), model, "s", "u"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ask(&Client{BaseURL: srv.URL + "/v1"}, "qwen3.5:4b")
+	if len(seen) != 1 || seen[0] != "none" {
+		t.Fatalf("thinking model: %v", seen)
+	}
+	ask(&Client{BaseURL: srv.URL + "/v1"}, "qwen2.5:7b")
+	if len(seen) != 1 || seen[0] != "" {
+		t.Fatalf("plain model: %v", seen)
+	}
+	ask(&Client{BaseURL: srv.URL + "/v1", KeepThinking: true}, "qwen3.5:4b")
+	if seen[0] != "" {
+		t.Fatalf("keep thinking: %v", seen)
+	}
+	reject = true
+	ask(&Client{BaseURL: srv.URL + "/v1"}, "qwen3.5:4b")
+	if len(seen) != 2 || seen[0] != "none" || seen[1] != "" {
+		t.Fatalf("refused setting: %v", seen)
+	}
+}

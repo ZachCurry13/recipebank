@@ -18,7 +18,9 @@ type Client struct {
 	BaseURL  string // e.g. https://api.openai.com/v1 or http://ollama:11434/v1
 	APIKey   string
 	JSONMode bool // send response_format=json_object (disable for servers that reject it)
-	HTTP     *http.Client
+	// KeepThinking leaves a thinking model's hidden reasoning on (see thinkingOff); only the eval tool sets it.
+	KeepThinking bool
+	HTTP         *http.Client
 }
 
 type Usage struct {
@@ -76,8 +78,31 @@ func (c *Client) Complete(ctx context.Context, model, system, user string) (stri
 	})
 }
 
-// send posts a chat request and returns the assistant text and usage.
+// thinkingOff reports whether to ask a thinking model (Qwen 3.x on Ollama) to skip its reasoning pass.
+// Read as a photo, it spent the whole answer thinking and returned nothing (6 of 7 handwritten
+// cards), while with thinking off every card read in 1 to 3 s. Hosted APIs have their own settings.
+func (c *Client) thinkingOff(model string) bool {
+	u := strings.ToLower(c.BaseURL)
+	return !c.KeepThinking && Reasoning(model) && !isGemini(c.BaseURL) &&
+		!strings.Contains(u, "openai.com") && !strings.Contains(u, "anthropic.com")
+}
+
+// send posts a chat request and returns the assistant text and usage. A server that
+// refuses the thinking setting is asked again without it.
 func (c *Client) send(ctx context.Context, body chatRequest) (string, Usage, error) {
+	if c.thinkingOff(body.Model) {
+		body.ReasoningEffort = "none"
+		out, u, err := c.post(ctx, body)
+		if err == nil || !strings.Contains(strings.ToLower(err.Error()), "reasoning") {
+			return out, u, err
+		}
+		body.ReasoningEffort = ""
+	}
+	return c.post(ctx, body)
+}
+
+// post sends one chat request.
+func (c *Client) post(ctx context.Context, body chatRequest) (string, Usage, error) {
 	if c.JSONMode {
 		body.ResponseFormat = map[string]string{"type": "json_object"}
 	}
