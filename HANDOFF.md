@@ -4,34 +4,28 @@ Shared between the owner's two computers through git. **Read it at the start of 
 few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were agreed and built, are in
 `docs/HANDOFF-ARCHIVE.md`; what each version does is in `CHANGELOG.md`.
 
-## 1. Where things stand (2026-11-12)
+## 1. Where things stand (2026-12-01)
 
-- **Released:** 0.9.0 (2026-11-12): Read it later, the `/tv` kitchen screen, the meal plan calendar link, search by
-  meaning. `:0.9.0` = `:latest`; `main` and `feature/v0.9` are the same commit.
-- **Waiting on the owner:** branch `chore/sweep-2026-11` (pushed, not merged, not released), written up as 0.9.1 in
-  `CHANGELOG.md`:
-  - security: `x/net` 0.62.0 (a page built for it could tie up the page reader, GO-2026-6860) and `x/crypto` 0.59.0;
-  - the page reader only connects to internet addresses (`internal/api/fetchguard.go`, with tests);
-  - bundled cloudflared 2026.10.7 (was 2026.9.3);
-  - sqlite 1.62.0; two unused functions removed; the signed-in route lists moved from `server.go` to `routes.go`;
-  - CI: tests on the newest Go 1.26 patch, and the Node 24 action versions.
-- **Checked:** `go build`, `go vet`, `go test` (20 packages), `gofmt`, the JS check (77 files), a CSS rebuild
-  (identical), the vulnerability scan (clean), and a dump of all 175 routes with their middleware counts, identical
-  before and after the split.
-- **Also looked at (2026-11-12): escaping in the page code.** Every value the scripts write into HTML was listed
-  (about 1,460 places) and sorted: wrapped in `esc()`, a number or an id, a constant, or HTML built from escaped
-  parts. The plain values were traced by hand and the guest page (no sign-in) was read in full. None was found
-  unescaped. No guard test was added: it would need a JavaScript parser inside the Go tests. One small thing left
-  alone: a recipe's source link is escaped but its scheme is not checked in the page (the content policy stops a
-  `javascript:` link from running).
-- **Ready to merge (2026-11-13):** every item on the branch was approved by the owner, and its test job passed on
-  GitHub. Release it soon: 0.9.0 has the x/net hole. Steps: item 0 of "Next immediate steps" below.
-  If `git merge --ff-only` refuses, `main` moved after the branch was cut (2026-11-12): merge `main` into the branch,
-  run the checks again, then fast-forward. Nothing on the branch is secret or machine-specific; it was scanned for
-  personal details before each push.
-- **Not checked:** the image. This repository builds it only on `main`, so cloudflared 2026.10.7 is first built
-  there (the build runs `cloudflared --version`), and Remote access with the new connector can only be confirmed on
-  the server. The image and release jobs have not yet run with the new action versions.
+- **Released:** 0.9.1 (2026-12-01), built and published by the Docker workflow (run succeeded; GitHub Release
+  `v0.9.1` exists). `main` is at the release commit. It holds the November sweep (x/net 0.62.0 fixing GO-2026-6860,
+  x/crypto 0.59.0, the page reader only connects to internet addresses, cloudflared 2026.10.7, sqlite 1.62.0, routes
+  moved to `routes.go`, newer CI actions) and the photo fix below. 0.9.0 had the x/net hole.
+- **Photo reading with a thinking model (found 2026-12-01):** Qwen 3.5 4B on Ollama (a thinking model) spent its whole
+  answer thinking and returned nothing for 6 of 7 handwritten cards (12 to 46 s each). With thinking off all 7 read
+  in 1 to 3 s. `internal/llm/client.go` now sends `reasoning_effort: "none"` to thinking models on non-hosted servers
+  (not Gemini, OpenAI, Anthropic) and asks again without it if the server refuses (`TestThinkingOff`).
+  **Accuracy is not solved:** on the 4 truly handwritten cards about 24 of 30 ingredient lines came out fully right;
+  it misread ⅔ cup as ⅓, ¼ lb as ¼ c, ¼ c milk as ¾ c, "sour milk" as "sem miel", and never wrote `[?]`, so wrong
+  amounts look sure. The test was small (7 cards, one run each, the answer keys are one person's reading) and used
+  clean scans, not phone photos.
+- **`cmd/photoeval`:** `go run ./cmd/photoeval -dir <folder> -model <model> [-think] [-v]`. Each `name.jpg` has a
+  `name.txt` key (`title:`, `count:`, then `amount | word` lines). The test photos and keys are not in the repo
+  (public scans from the National Park Service Truman site and Wikimedia Commons; three of the seven are printed or
+  typed, not handwritten). Its line count is crude (subtitles and short steps count as ingredients).
+- **Not checked:** Remote access with the new cloudflared on the server (look at Admin -> Remote access once after
+  updating); nothing run against real phone photos, handwriting from the family's own cards, a bigger model, or
+  Ollama's default 4096-token window (the printed chili card was refused at full size in the eval; the app shrinks
+  photos on retry).
 - **Held back on purpose:** `chi` 5.5, `anthropic-sdk-go` 1.84, `x/image` 0.48: no reason to move yet.
 - Repo: https://github.com/ZachCurry13/recipebank (public, MIT). Image: `ghcr.io/zachcurry13/recipebank`.
 - Decisions made with the user are in Claude's project memory (`recipebank-decisions`): name, public repo,
@@ -79,12 +73,10 @@ wanted), Mealie/Tandoor/Paprika imports (to review with the user), Google Cast, 
 
 ## 7. Next immediate steps
 
-0. **To release the sweep as 0.9.1** (only with the user's OK, one command per call): put the date in the
-   `## [0.9.1]` heading of `CHANGELOG.md`; `git checkout main`; `git pull --ff-only`;
-   `git merge --ff-only chore/sweep-2026-11`; `git push origin main`;
-   `gh workflow run docker.yml --ref main -f version=0.9.1`; watch the run; then look at Admin -> Remote access on
-   the server and update this file.
-1. The user updates TrueNAS to 0.9.0 and tries it: Read it later, the `/tv` kitchen screen (pairing from cook mode),
+0. Ideas from the photo test, not built: have the reader mark an amount it is unsure of (it never used `[?]`);
+   a second reading pass on fractions and units; try a bigger or different model; test real phone photos of the
+   family's own cards with `cmd/photoeval`.
+1. The user updates TrueNAS to 0.9.1 and tries it (and 0.9.0's features): Read it later, the `/tv` kitchen screen (pairing from cook mode),
    the calendar link (Google needs the outside address), and search by meaning (needs an embedding model:
    Admin -> AI). Fixes go out as 0.9.x from a `feature/v0.9.x` or `fix/...` branch off `main`.
 2. Not tried for real yet (need a real AI or an https address on a phone): the fridge photo, the dish photo, AI
