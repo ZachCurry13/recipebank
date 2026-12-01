@@ -1,13 +1,17 @@
 # Changelog
 
-## [0.9.1] - unreleased
+## [0.9.1] - 2026-12-01
 
-A security update, and a safer **From a link**.
+A security update, a safer **From a link**, and handwritten cards that read on a home AI.
 
 ### 🔒 Security
 - **Reading a recipe page can no longer tie the server up.** A web page built for the purpose could keep RecipeBank busy for a very long time while it read the page. The part that reads pages is updated, and that no longer works.
 - **From a link only opens internet addresses.** A link, and the photo a recipe page points to, can no longer lead to this server or to something on your home network, so a recipe link can't be used to look at your router or another app at home. If you keep a recipe page on your own network, open it, copy the recipe and use **Paste text**.
 - **Remote access** uses a newer Cloudflare connector (2026.10.7). After updating, look at **Admin → Remote access** once to see it still says connected.
+
+### 🖋️ Handwritten cards on your own AI
+- A thinking model on your own server (Qwen 3.5 on Ollama, for example) could spend its whole answer thinking and hand back nothing for a handwritten card. In a test on seven cards, six came back empty and the rest took up to 46 seconds; with the thinking step skipped, all seven read in a few seconds. RecipeBank now asks thinking models on your own server to skip it, and asks again the old way if the server refuses. Hosted services are left as they were.
+- Still check the amounts. In the same test the small model misread some fractions and a unit (⅔ cup as ⅓, ¼ lb as ¼ c) without marking them, so look at every amount before saving a handwritten card.
 
 ### 🧰 Under the hood
 - A newer database library, and two leftover pieces of code removed. Nothing changes on screen.
