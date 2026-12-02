@@ -21,6 +21,8 @@ func (s *Server) memberRoutes(r chi.Router) {
 	r.Delete("/me/calendar", s.handleDeleteCalendar)
 	r.Put("/me/password", s.handleChangePassword)
 	r.Get("/info", s.handleInfo)
+	r.Post("/bug", s.handleBugReport)
+	r.Delete("/bug/{token}", s.handleBugDelete)
 	r.Get("/people", s.handleListPeople)
 	r.Get("/recipes", s.handleListRecipes)
 	r.Get("/recipes/{id}", s.handleGetRecipe)

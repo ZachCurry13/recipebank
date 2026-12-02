@@ -65,7 +65,8 @@ export function buildNav(user, info) {
     `<a href="#/${r}" data-route="${r}" class="nav-menu-link ${IN_MORE[w]}"><span class="text-lg">${ico}</span><span class="min-w-0">${esc(label)}</span></a>`;
   $("#nav").innerHTML = items.filter((i) => i[5]).map(link).join("") +
     `<div class="relative"><button type="button" id="nav-more" class="nav-link" aria-haspopup="true" aria-expanded="false">☰ More</button>
-      <div id="nav-menu" class="nav-menu hidden">${[...items.filter((i) => i[5] !== "md"), ...last].map(menuLink).join("")}</div></div>`;
+      <div id="nav-menu" class="nav-menu hidden">${[...items.filter((i) => i[5] !== "md"), ...last].map(menuLink).join("")}
+        <button type="button" data-bug class="nav-menu-link w-full text-left"><span class="text-lg">🐞</span><span>Report a bug</span></button></div></div>`;
   $("#nav-more").onclick = (e) => { e.stopPropagation(); showMenu($("#nav-menu").classList.contains("hidden")); };
   $$("#nav-menu a").forEach((a) => (a.onclick = () => showMenu(false)));
   if (!listening) {
@@ -85,7 +86,7 @@ export function buildNav(user, info) {
     const d = sheet(`<div class="flex items-center"><h2 class="text-lg font-semibold">More</h2>
       <button type="button" data-close class="btn-ghost ml-auto">✕</button></div>
       <nav class="mt-2 grid grid-cols-2 gap-2">${more.map(([r, label, ico]) =>
-        `<a href="#/${r}" class="card flex min-h-[3.5rem] items-center gap-2 p-3"><span class="text-2xl">${ico}</span><span class="min-w-0 break-words">${esc(label)}</span></a>`).join("")}</nav>
+        `<a href="#/${r}" class="card flex min-h-[3.5rem] items-center gap-2 p-3"><span class="text-2xl">${ico}</span><span class="min-w-0 break-words">${esc(label)}</span></a>`).join("")}<button type="button" data-bug class="card col-span-2 flex min-h-[3.5rem] items-center gap-2 p-3 text-left"><span class="text-2xl">🐞</span><span>Report a bug</span></button></nav>
       <p class="mt-3 text-xs text-slate-500">Change the order of your pages on <a href="#/profile" class="underline">Me</a>.</p>`);
     $$("a", d).forEach((a) => (a.onclick = () => d.close()));
   };

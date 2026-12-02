@@ -1,6 +1,8 @@
 // Thin fetch wrapper for the RecipeBank JSON API.
 // Every state-changing request carries X-RecipeBank: 1 (CSRF guard).
 
+import { track } from "./activity.js";
+
 export class ApiError extends Error {
   constructor(status, message, data = {}) {
     super(message);
@@ -77,13 +79,22 @@ export async function api(path, { method = "GET", body, raw = false, retries = R
     opts.headers["Content-Type"] = "application/json";
     opts.body = JSON.stringify(body);
   }
-  const res = await send(path, opts, retries);
+  const t0 = performance.now();
+  const note = { method, path, ms: 0, sent: method === "GET" ? undefined : body };
+  let res;
+  try {
+    res = await send(path, opts, retries);
+  } catch (e) {
+    track("api", { ...note, ms: Math.round(performance.now() - t0), failed: e.message });
+    throw e;
+  }
   if (res.status === 401 && !path.startsWith("/api/auth/")) {
     onUnauthorized();
     throw new ApiError(401, "Please sign in");
   }
   if (raw) return res;
   const data = await res.json().catch(() => ({}));
+  track("api", { ...note, ms: Math.round(performance.now() - t0), status: res.status, error: res.ok ? undefined : data.error });
   if (!res.ok) throw new ApiError(res.status, data.error || res.statusText, data);
   return data;
 }

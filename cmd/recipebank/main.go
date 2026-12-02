@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"errors"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -15,6 +16,7 @@ import (
 	"time"
 
 	"github.com/zachcurry13/recipebank/internal/api"
+	"github.com/zachcurry13/recipebank/internal/applog"
 	"github.com/zachcurry13/recipebank/internal/auth"
 	"github.com/zachcurry13/recipebank/internal/config"
 	"github.com/zachcurry13/recipebank/internal/db"
@@ -26,6 +28,7 @@ import (
 )
 
 func main() {
+	log.SetOutput(io.MultiWriter(os.Stderr, applog.Writer{})) // server messages also go to bug reports
 	cfg := config.Load()
 	log.Printf("RecipeBank %s starting; data in %s", version.Version, cfg.DataDir)
 

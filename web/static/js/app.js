@@ -25,6 +25,8 @@ import { renderBook } from "./book.js";
 import { firstRun } from "./firstrun.js";
 import { checkForUpdates, watchServerVersion } from "./updatebanner.js";
 import { wireFind } from "./find.js";
+import { watchActivity } from "./activity.js";
+import "./bugreport.js";
 
 export const state = { user: null, info: null };
 
@@ -202,4 +204,5 @@ async function boot() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 
+watchActivity();
 boot();

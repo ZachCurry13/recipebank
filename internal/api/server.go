@@ -100,6 +100,7 @@ func (s *Server) Router() http.Handler {
 	r.Use(realIP(s.Cfg.TrustProxy))
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Logger)
+	r.Use(activity)
 	r.Use(securityHeaders)
 
 	r.Get("/healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
@@ -109,6 +110,7 @@ func (s *Server) Router() http.Handler {
 	r.Get("/tv", s.handleTVPage)                // the kitchen screen, no sign-in
 	r.Get("/e/{token}", s.handleGuestPage)      // an event's guest page, no sign-in
 	r.Get("/cal/{token}", s.handleCalendarFeed) // the meal plan for a calendar app, no sign-in
+	r.Get("/bug/{token}", s.handleBugPage)      // a bug report, no sign-in, 30 days
 
 	r.Route("/api", func(r chi.Router) {
 		r.Use(noStore)

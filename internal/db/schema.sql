@@ -247,6 +247,16 @@ CREATE TABLE IF NOT EXISTS shares (
 );
 CREATE INDEX IF NOT EXISTS shares_recipe ON shares (recipe_id);
 
+-- Bug reports: what was happening, behind a link that works for 30 days (only its hash is kept).
+CREATE TABLE IF NOT EXISTS bug_reports (
+    token_hash TEXT PRIMARY KEY,
+    reporter   TEXT NOT NULL DEFAULT '',
+    note       TEXT NOT NULL DEFAULT '',
+    data       TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Cookbooks on the family's shelf (by barcode from Open Library, or typed).
 CREATE TABLE IF NOT EXISTS books (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
