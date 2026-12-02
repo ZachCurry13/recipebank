@@ -4,7 +4,7 @@
 import { post } from "./api.js";
 import { $, esc, attempt, busy } from "./ui.js";
 
-const PRESETS = {
+export const PRESETS = {
   ollama: { label: "Ollama (your own computer, free)", provider: "openai", home: "http://your-server:11434/v1", text: "qwen2.5:3b",
     photos: "qwen2.5vl:7b", json: true, pin: "0", pout: "0",
     hint: "Runs on your own computer; no key needed. The Ollama card below finds it and downloads models." },

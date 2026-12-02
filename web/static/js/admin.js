@@ -13,6 +13,7 @@ import { renderOllama } from "./ollamaadmin.js";
 import { renderEmbed } from "./embedadmin.js";
 import { presetPicker, wirePresets, priceFields, modelLister, wireModelLister } from "./aipresets.js";
 import { renderAITools } from "./aitoolsadmin.js";
+import { renderAIGuide } from "./aiguide.js";
 
 const ROLES = [["admin", "Admin (everything)"], ["editor", "Parent (recipes and people)"], ["kid", "Kid (reads and cooks)"]];
 
@@ -21,9 +22,10 @@ export async function renderAdmin(view, params, state) {
   const opt = (v, cur, label) => `<option value="${v}" ${cur === v ? "selected" : ""}>${label}</option>`;
   view.innerHTML = `
     <h1 class="mb-4 text-2xl font-bold">⚙️ Admin</h1>
-    <div class="grid gap-4 lg:grid-cols-2">
-      <form id="ai" class="card space-y-3">
-        <h2 class="font-semibold">AI</h2>
+    <div id="aiguide"></div>
+    <details id="ai-adv" class="mt-4"><summary class="cursor-pointer text-sm font-semibold text-slate-300">Advanced AI settings (every field, Ollama models, check-up, search by meaning)</summary>
+      <form id="ai" class="card mt-4 space-y-3">
+        <h2 class="font-semibold">AI settings</h2>
         <p class="text-sm text-slate-400">The AI reads photos of recipe cards, pages without a standard recipe, and pasted text.
           Allergy checks never depend on it. It can be a cloud service or a model on your own network (Ollama).</p>
         ${presetPicker("llm")}
@@ -49,6 +51,11 @@ export async function renderAdmin(view, params, state) {
         <div class="flex flex-wrap gap-2"><button class="btn-primary">Save</button><button type="button" id="test" class="btn-secondary">Test the AI</button>
           <button type="button" id="test-photo" class="btn-secondary ${s.photo_provider ? "" : "hidden"}">Test the photo AI</button></div>
       </form>
+      <div id="aitools" class="mt-4"></div>
+      <div id="ollama" class="mt-4"></div>
+      <div id="embed" class="mt-4"></div>
+    </details>
+    <div class="mt-4 grid gap-4 lg:grid-cols-2">
       <form id="house" class="card space-y-3">
         <h2 class="font-semibold">House settings</h2>
         <label class="block"><span class="label">Allergen list</span><select name="allergen_list" class="input">
@@ -76,9 +83,6 @@ export async function renderAdmin(view, params, state) {
         ${folders(s.folders)}
       </form>
     </div>
-    <div id="aitools" class="mt-4"></div>
-    <div id="ollama" class="mt-4"></div>
-    <div id="embed" class="mt-4"></div>
     <div id="features" class="mt-4"></div>
     <div id="hints" class="mt-4"></div>
     <div id="mail" class="mt-4"></div>
@@ -104,6 +108,7 @@ export async function renderAdmin(view, params, state) {
   renderEmailAdmin($("#mail", view), s);
   renderBackup($("#backup", view));
   renderBugAccess($("#bugs", view));
+  renderAIGuide($("#aiguide", view), s, () => attempt(async () => { await refreshInfo(); renderAdmin(view, params, state); })).catch(() => {});
   renderFeatures($("#features", view), s);
   const stopTools = renderAITools($("#aitools", view));
   const stopOllama = renderOllama($("#ollama", view), s, () => attempt(async () => { await refreshInfo(); renderAdmin(view, params, state); }));

@@ -20,6 +20,15 @@ few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were 
 - **One link for every bug report (released in 0.9.3):** Admin -> "Bug reports link"
   makes `/bugs/<token>`, a JSON list of every unexpired report with a path to each; 30 days; a new link replaces
   the old one; "End the link" removes it. `DELETE /bugs/<token>/<id>` removes a resolved report (the owner OK'd Claude deleting resolved ones with the list link they share). Tested by `TestBugList` and in the browser. Needs a CHANGELOG section at release.
+- **New AI page (branch `feature/ai-page`, not pushed, not released):** Admin now opens with a guided "AI" card
+  (`aiguide.js`): what words and photos use and whether they answer, "Set up on my computer" (`aisetup.js`: finds
+  Ollama, measures the card or asks, picks the best fitting text and photo model, asks before the download, then
+  downloads, switches, runs the speed test and suggests a bigger photo model if the test card was missed),
+  "Use an online service" (`aionline.js`: pick Google/OpenAI/Claude, paste the key, it finds a current model and tests),
+  and the tested models ranked with "Use this". The old form, Ollama card, check-up and search-by-meaning card sit
+  under "Advanced". **Checked:** the page, the Ollama find, the card measuring and the plan step in a browser at
+  desktop and 360 px; the pick logic by a Node script. **Not run:** an actual download, the switch and test after it,
+  the online path with a real key, a real handwriting accuracy gain. No Go changed.
 - **Photo reading with a thinking model (found 2026-12-01):** Qwen 3.5 4B on Ollama (a thinking model) spent its whole
   answer thinking and returned nothing for 6 of 7 handwritten cards (12 to 46 s each). With thinking off all 7 read
   in 1 to 3 s. `internal/llm/client.go` now sends `reasoning_effort: "none"` to thinking models on non-hosted servers
