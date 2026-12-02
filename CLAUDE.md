@@ -40,5 +40,14 @@ dislikes and heat; Home & Care recipes (cleaners, toothpaste, mouthwash) get saf
 - Phones first: check touched pages at 360×760 with long names (`scrollWidth` = 360).
 - Keep files under ~300 lines; new web files go in the service-worker cache name bump (`web/static/sw.js`).
 
+## AI features
+- Thinking models (Qwen 3.x on Ollama) can spend the whole answer thinking and return nothing for a photo: the client sends
+  `reasoning_effort: "none"` to them on non-hosted servers and retries without it if refused (`internal/llm/client.go`).
+- Small models misread fractions and units and never say so: amounts are always reviewed before saving, and a wrong
+  amount must not look sure. Measure with `cmd/photoeval` on real cards before claiming a model reads handwriting.
+- A hosted AI's "busy" or 503 answer is the provider's, not a bug: don't change code for it.
+- Setup helpers (`aisetup.js`, `aionline.js`) pick models automatically but ask before downloads; the old full form
+  stays under Admin → Advanced.
+
 ## Maintenance
 Checks, security audits and dependency updates follow `docs/MAINTENANCE.md` (patch/minor security fixes only, on a branch; never release by itself). A weekly GitHub Action (`.github/workflows/audit.yml`) reports into one "Weekly audit" issue.
