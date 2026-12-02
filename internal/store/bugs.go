@@ -93,3 +93,12 @@ func (s *Store) BugByID(id string) (string, error) {
 	}
 	return data, nil
 }
+
+// DeleteBugByID removes a report by the id ListBugs gave.
+func (s *Store) DeleteBugByID(id string) error {
+	if len(id) != 12 {
+		return ErrNotFound
+	}
+	_, err := s.DB.Exec(`DELETE FROM bug_reports WHERE substr(token_hash, 1, 12) = ?`, id)
+	return err
+}

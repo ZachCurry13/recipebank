@@ -141,3 +141,15 @@ func bugJSON(w http.ResponseWriter, v any) {
 	h.Set("X-Robots-Tag", "noindex")
 	writeJSON(w, http.StatusOK, v)
 }
+
+// handleBugListDelete removes a resolved report through the list link.
+func (s *Server) handleBugListDelete(w http.ResponseWriter, r *http.Request) {
+	if !s.bugAllowed(w, r) {
+		return
+	}
+	if err := s.Store.DeleteBugByID(chi.URLParam(r, "id")); err != nil {
+		writeStoreErr(w, err)
+		return
+	}
+	bugJSON(w, map[string]bool{"ok": true})
+}

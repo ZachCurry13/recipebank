@@ -113,6 +113,7 @@ func (s *Server) Router() http.Handler {
 	r.Get("/bug/{token}", s.handleBugPage)      // a bug report, no sign-in, 30 days
 	r.Get("/bugs/{token}", s.handleBugList)     // every bug report, through the one list link
 	r.Get("/bugs/{token}/{id}", s.handleBugListOne)
+	r.Delete("/bugs/{token}/{id}", s.handleBugListDelete) // a resolved report
 
 	r.Route("/api", func(r chi.Router) {
 		r.Use(noStore)

@@ -19,7 +19,7 @@ few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were 
   **Not checked:** a real crash, a link through Remote access, how big a busy report gets.
 - **One link for every bug report (branch `feature/bug-index`, not pushed, not released):** Admin -> "Bug reports link"
   makes `/bugs/<token>`, a JSON list of every unexpired report with a path to each; 30 days; a new link replaces
-  the old one; "End the link" removes it. Tested by `TestBugList` and in the browser. Needs a CHANGELOG section at release.
+  the old one; "End the link" removes it. `DELETE /bugs/<token>/<id>` removes a resolved report (the owner OK'd Claude deleting resolved ones with the list link they share). Tested by `TestBugList` and in the browser. Needs a CHANGELOG section at release.
 - **Photo reading with a thinking model (found 2026-12-01):** Qwen 3.5 4B on Ollama (a thinking model) spent its whole
   answer thinking and returned nothing for 6 of 7 handwritten cards (12 to 46 s each). With thinking off all 7 read
   in 1 to 3 s. `internal/llm/client.go` now sends `reasoning_effort: "none"` to thinking models on non-hosted servers

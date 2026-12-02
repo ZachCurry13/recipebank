@@ -72,6 +72,16 @@ func TestBugList(t *testing.T) {
 	if code, one := get(parsed.Reports[0].Path); code != 200 || !strings.Contains(one, parsed.Reports[0].Note) {
 		t.Fatalf("one: %d %s", code, one)
 	}
+	req, _ := http.NewRequest("DELETE", c.base+parsed.Reports[0].Path, nil)
+	if resp, err := http.DefaultClient.Do(req); err != nil || resp.StatusCode != 200 {
+		t.Fatalf("delete: %v %v", err, resp)
+	}
+	if code, _ := get(parsed.Reports[0].Path); code != 404 {
+		t.Fatalf("deleted report still opens: %d", code)
+	}
+	if _, after := get(link.Path); strings.Contains(after, parsed.Reports[0].Note) {
+		t.Fatalf("deleted report still listed: %s", after)
+	}
 	if code, _ := get("/bugs/not-the-link"); code != 404 {
 		t.Fatalf("wrong link: %d", code)
 	}
