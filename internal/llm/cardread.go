@@ -20,6 +20,8 @@ const transcribeBase = `These photos show one recipe: a handwritten card, a cook
 - Then a line "Instructions:" and the instructions.
 - Write [?] right after any word or amount you can't read clearly.
 - Don't add headings, words or ingredients that aren't on the card.
+- If a web address (a line starting with http or www) is printed on the page, add a last line "Web address: " and the address, copied exactly.
+- If a page number such as "1/2" or "Page 1 of 2" is printed in a corner, add a line "Page: 1 of 2" with the numbers shown.
 If the photos don't show a recipe, reply NO RECIPE.
 Reply with the copied text only.`
 

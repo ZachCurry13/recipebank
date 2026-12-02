@@ -28,6 +28,11 @@ func (s *Server) handleGetRecipe(w http.ResponseWriter, r *http.Request) {
 
 // writeChecked sends a recipe (saved or a draft) with everything the checks found.
 func (s *Server) writeChecked(w http.ResponseWriter, r *http.Request, rc *recipe.Recipe) {
+	s.writeCheckedExtra(w, r, rc, nil)
+}
+
+// writeCheckedExtra is writeChecked plus extra fields for the answer (an import's offers).
+func (s *Server) writeCheckedExtra(w http.ResponseWriter, r *http.Request, rc *recipe.Recipe, extra map[string]any) {
 	diners, err := s.diners(r)
 	if err != nil {
 		writeStoreErr(w, err)
@@ -60,6 +65,9 @@ func (s *Server) writeChecked(w http.ResponseWriter, r *http.Request, rc *recipe
 		if orig, err := s.Store.Recipe(*rc.VersionOf); err == nil {
 			out["original"] = map[string]any{"id": orig.ID, "title": orig.Title}
 		}
+	}
+	for k, v := range extra {
+		out[k] = v
 	}
 	writeJSON(w, http.StatusOK, out)
 }

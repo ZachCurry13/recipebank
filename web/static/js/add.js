@@ -6,6 +6,7 @@ import { shrinkPhoto, rotatePhoto } from "./photo.js";
 import { editRecipe } from "./editor.js";
 import { renderDish } from "./dish.js";
 import { renderAppImport } from "./appimport.js";
+import { askExtras } from "./photoextras.js";
 import { photoPicker, wirePhotoPicker, cameraTip } from "./camera.js";
 import { peekPending, clearPending, pendingNote } from "./booklink.js";
 import { laterList, offerLater } from "./later.js";
@@ -95,7 +96,14 @@ export function renderAdd(view, params, state) {
   };
   const run = (btn, label, path, body) => attempt(() => busy(btn, label, async () => {
     try {
-      const draft = await post(path, { ...body, area });
+      let draft = await post(path, { ...body, area });
+      const pick = path === "/api/import/photo" ? await askExtras(draft) : "photo";
+      if (pick === "more") return; // the photos stay on this screen for the next page
+      if (pick === "web") {
+        const web = await post("/api/import/url", { url: draft.web_url, area });
+        web.recipe.source_photos = draft.recipe.source_photos; // the card photos stay with the recipe
+        draft = web;
+      }
       editRecipe(view, draft.recipe, draft);
     } catch (e) {
       if (!e.data?.later) throw e;

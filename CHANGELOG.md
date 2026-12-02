@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.9.8] - 2026-12-02
+
+Printed recipe pages can lead back to their website.
+
+### 📷 Photos
+- **A printed web address is found and checked.** If the page shows the address it was printed from, RecipeBank opens it. When that site has the recipe in a standard format with the same title, you can choose **Use the website's recipe**, with its exact amounts. Your photos are kept either way. A misread or dead address is simply ignored.
+- **A missing page is noticed.** If the page number reads "1/2" and you added one photo, RecipeBank asks if you want to add the other page.
+- **Read the card again** (on a saved recipe) already existed and is unchanged.
+
 ## [0.9.7] - 2026-12-02
 
 You can pick which camera RecipeBank uses.

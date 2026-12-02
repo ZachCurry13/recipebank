@@ -147,7 +147,7 @@ func (s *Server) importPhotos(w http.ResponseWriter, r *http.Request, keep bool)
 		}
 		names = append(names, name)
 	}
-	rc, err := s.readPhotos(r.Context(), originals)
+	rc, x, err := s.readPhotosExtras(r.Context(), originals)
 	if err != nil {
 		importFailed(w, err, names)
 		return
@@ -156,23 +156,41 @@ func (s *Server) importPhotos(w http.ResponseWriter, r *http.Request, keep bool)
 	if len(safety.CrossCheck(&rc)) > 0 {
 		rc.NeedsReview = true
 	}
+	if keep { // a re-read of a saved card has nothing to offer
+		rc.Clean()
+		extra := map[string]any{}
+		if u := s.printedAddress(r.Context(), rc, x.URL); u != "" {
+			extra["web_url"] = u
+		} else if x.Of > len(originals) {
+			extra["pages_missing"] = map[string]int{"have": len(originals), "of": x.Of}
+		}
+		s.writeCheckedExtra(w, r, &rc, extra)
+		return
+	}
 	s.finishDraft(w, r, &rc, body.Area)
 }
 
 // readPhotos reads a recipe from photos in two steps: the vision model copies
 // the card as plain text, then organize turns the copy into a recipe.
 func (s *Server) readPhotos(ctx context.Context, originals []llm.Image) (recipe.Recipe, error) {
+	rc, _, err := s.readPhotosExtras(ctx, originals)
+	return rc, err
+}
+
+// readPhotosExtras also returns the web address and page number printed on the page, if any.
+func (s *Server) readPhotosExtras(ctx context.Context, originals []llm.Image) (recipe.Recipe, photoExtras, error) {
 	var copied string
 	model, err := s.askPhotos(ctx, llm.TranscribePrompt(s.readingHints()), originals, func(out string) (perr error) {
 		copied, perr = llm.ParseTranscript(out)
 		return perr
 	})
 	if err != nil {
-		return recipe.Recipe{}, err
+		return recipe.Recipe{}, photoExtras{}, err
 	}
+	copied, x := splitExtras(copied)
 	rc, err := s.organize(ctx, copied)
 	rc.ReadBy, rc.AIReading = model, copied
-	return rc, err
+	return rc, x, err
 }
 
 // organize turns a card's plain-text copy into a recipe: the AI fills in the
