@@ -6,6 +6,7 @@ import { renderRemote } from "./remoteaccess.js";
 import { renderHints } from "./readinghints.js";
 import { renderEmailAdmin } from "./email.js";
 import { renderBackup } from "./backup.js";
+import { renderBugAccess } from "./bugaccess.js";
 import { photoAI, wirePhotoAI, photoSettings } from "./photoai.js";
 import { renderFeatures } from "./featuresadmin.js";
 import { renderOllama } from "./ollamaadmin.js";
@@ -82,6 +83,7 @@ export async function renderAdmin(view, params, state) {
     <div id="hints" class="mt-4"></div>
     <div id="mail" class="mt-4"></div>
     <div id="backup" class="mt-4"></div>
+    <div id="bugs" class="mt-4"></div>
     <div id="remote" class="mt-4"></div>
     <div class="card mt-4 space-y-3">
       <div class="flex flex-wrap items-center gap-2"><h2 class="mr-auto font-semibold">Accounts</h2><button id="new-user" class="btn-primary">➕ Add an account</button></div>
@@ -101,6 +103,7 @@ export async function renderAdmin(view, params, state) {
   renderHints($("#hints", view)).catch(() => {});
   renderEmailAdmin($("#mail", view), s);
   renderBackup($("#backup", view));
+  renderBugAccess($("#bugs", view));
   renderFeatures($("#features", view), s);
   const stopTools = renderAITools($("#aitools", view));
   const stopOllama = renderOllama($("#ollama", view), s, () => attempt(async () => { await refreshInfo(); renderAdmin(view, params, state); }));

@@ -10,13 +10,16 @@ few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were 
   `v0.9.1` exists). `main` is at the release commit. It holds the November sweep (x/net 0.62.0 fixing GO-2026-6860,
   x/crypto 0.59.0, the page reader only connects to internet addresses, cloudflared 2026.10.7, sqlite 1.62.0, routes
   moved to `routes.go`, newer CI actions) and the photo fix below. 0.9.0 had the x/net hole.
-- **Bug reports (branch `feature/bug-reports`, not pushed, not released):** More menu -> "Report a bug" saves the note,
+- **Bug reports (released in 0.9.2):** More menu -> "Report a bug" saves the note,
   the screen's last 400 actions (`web/static/js/activity.js`) and the server's last 4000 events (`internal/applog`,
   in memory, lost on restart) behind `/bug/<token>`, plain JSON, no sign-in, 30 days, deletable from the form.
   By the owner's choice it records content (what was typed, what recipe changes and AI answers were sent and
   returned), so anyone with the link can read recipes, names and allergies. Passwords, keys and tokens are hidden by
   name (`applog.Redact`); photos are never kept. Tested by `TestBugReport` and in the browser at desktop and 360 px.
   **Not checked:** a real crash, a link through Remote access, how big a busy report gets.
+- **One link for every bug report (branch `feature/bug-index`, not pushed, not released):** Admin -> "Bug reports link"
+  makes `/bugs/<token>`, a JSON list of every unexpired report with a path to each; 30 days; a new link replaces
+  the old one; "End the link" removes it. Tested by `TestBugList` and in the browser. Needs a CHANGELOG section at release.
 - **Photo reading with a thinking model (found 2026-12-01):** Qwen 3.5 4B on Ollama (a thinking model) spent its whole
   answer thinking and returned nothing for 6 of 7 handwritten cards (12 to 46 s each). With thinking off all 7 read
   in 1 to 3 s. `internal/llm/client.go` now sends `reasoning_effort: "none"` to thinking models on non-hosted servers

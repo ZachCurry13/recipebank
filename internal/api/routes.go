@@ -144,6 +144,8 @@ func (s *Server) adminRoutes(r chi.Router) {
 	r.Get("/admin/settings", s.handleGetSettings)
 	r.Get("/admin/guide", s.handleGuide)
 	r.Get("/admin/backup", s.handleBackup)
+	r.Post("/admin/bugs/link", s.handleBugAccessNew)
+	r.Delete("/admin/bugs/link", s.handleBugAccessStop)
 	r.Post("/admin/backup", s.handleRestore)
 	r.Put("/admin/guide", s.handleGuideUpdate)
 	r.Put("/admin/settings", s.handlePutSettings)

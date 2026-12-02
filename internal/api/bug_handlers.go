@@ -71,3 +71,73 @@ func (s *Server) handleBugPage(w http.ResponseWriter, r *http.Request) {
 	h.Set("X-Robots-Tag", "noindex")
 	w.Write([]byte(data))
 }
+
+// handleBugAccessNew (admin) makes the one link that lists every report, replacing the old one.
+func (s *Server) handleBugAccessNew(w http.ResponseWriter, r *http.Request) {
+	token := auth.RandomToken(24)
+	if err := s.Store.NewBugAccess(token, bugDays); err != nil {
+		writeStoreErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"path": "/bugs/" + token, "days": bugDays})
+}
+
+// handleBugAccessStop (admin) ends the list link.
+func (s *Server) handleBugAccessStop(w http.ResponseWriter, r *http.Request) {
+	if err := s.Store.StopBugAccess(); err != nil {
+		writeStoreErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+// handleBugList shows every report that hasn't expired to whoever has the list link (no sign-in).
+func (s *Server) handleBugList(w http.ResponseWriter, r *http.Request) {
+	if !s.bugAllowed(w, r) {
+		return
+	}
+	list, err := s.Store.ListBugs()
+	if err != nil {
+		writeStoreErr(w, err)
+		return
+	}
+	out := make([]map[string]any, 0, len(list))
+	for _, b := range list {
+		out = append(out, map[string]any{"id": b.ID, "reporter": b.Reporter, "note": b.Note, "created_at": b.CreatedAt,
+			"expires_at": b.ExpiresAt, "path": "/bugs/" + chi.URLParam(r, "token") + "/" + b.ID})
+	}
+	bugJSON(w, map[string]any{"reports": out})
+}
+
+// handleBugListOne shows one report through the list link.
+func (s *Server) handleBugListOne(w http.ResponseWriter, r *http.Request) {
+	if !s.bugAllowed(w, r) {
+		return
+	}
+	data, err := s.Store.BugByID(chi.URLParam(r, "id"))
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	bugJSON(w, json.RawMessage(data))
+}
+
+// bugAllowed checks the rate limit and the list link; it answers when the request is refused.
+func (s *Server) bugAllowed(w http.ResponseWriter, r *http.Request) bool {
+	if !s.guestWrites.allow(clientIP(r)) {
+		http.Error(w, "too many tries", http.StatusTooManyRequests)
+		return false
+	}
+	if !s.Store.BugAccessOK(chi.URLParam(r, "token")) {
+		http.NotFound(w, r)
+		return false
+	}
+	return true
+}
+
+func bugJSON(w http.ResponseWriter, v any) {
+	h := w.Header()
+	h.Set("Cache-Control", "no-store")
+	h.Set("X-Robots-Tag", "noindex")
+	writeJSON(w, http.StatusOK, v)
+}

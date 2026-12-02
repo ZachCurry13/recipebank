@@ -257,6 +257,12 @@ CREATE TABLE IF NOT EXISTS bug_reports (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- The one link that lists every bug report (only its hash is kept; making a new one replaces it).
+CREATE TABLE IF NOT EXISTS bug_access (
+    token_hash TEXT PRIMARY KEY,
+    expires_at TEXT NOT NULL
+);
+
 -- Cookbooks on the family's shelf (by barcode from Open Library, or typed).
 CREATE TABLE IF NOT EXISTS books (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -111,6 +111,8 @@ func (s *Server) Router() http.Handler {
 	r.Get("/e/{token}", s.handleGuestPage)      // an event's guest page, no sign-in
 	r.Get("/cal/{token}", s.handleCalendarFeed) // the meal plan for a calendar app, no sign-in
 	r.Get("/bug/{token}", s.handleBugPage)      // a bug report, no sign-in, 30 days
+	r.Get("/bugs/{token}", s.handleBugList)     // every bug report, through the one list link
+	r.Get("/bugs/{token}/{id}", s.handleBugListOne)
 
 	r.Route("/api", func(r chi.Router) {
 		r.Use(noStore)
