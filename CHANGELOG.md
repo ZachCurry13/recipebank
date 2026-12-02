@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.7] - 2026-12-02
+
+You can pick which camera RecipeBank uses.
+
+### 📷 Photos
+- **"Switch camera" button in the camera window.** If your phone's default camera (such as an ultra-wide) is broken or not the one you want, tap it until you see the right one. RecipeBank remembers your pick on that phone. The button only shows when the phone offers more than one camera.
+
 ## [0.9.6] - 2026-12-02
 
 The "RecipeBank was updated" banner now shows up on its own.

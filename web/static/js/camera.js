@@ -69,18 +69,35 @@ function cameraDialog() {
   return d;
 }
 
+const CAM_KEY = "recipebank.camera";
+const saved = () => { try { return localStorage.getItem(CAM_KEY) || ""; } catch { return ""; } };
+const remember = (id) => { try { localStorage.setItem(CAM_KEY, id); } catch { /* private mode */ } };
+
+// open starts the camera with this id (the one chosen before); a missing or broken one falls back to the back camera.
+async function open(id) {
+  const size = { width: { ideal: 1920 }, height: { ideal: 1440 } };
+  if (id) {
+    try {
+      return await navigator.mediaDevices.getUserMedia({ audio: false, video: { deviceId: { exact: id }, ...size } });
+    } catch { /* unplugged or renamed: use the default */ }
+  }
+  return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "environment", ...size } });
+}
+
 // shoot shows the camera; it resolves with the photo, or nothing when closed.
+// "Switch camera" steps through the phone's cameras (some phones have a broken ultra-wide) and remembers the pick.
 async function shoot() {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: false,
-    video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1440 } } });
+  let stream = await open(saved());
   const d = cameraDialog();
   d.innerHTML = `<div class="space-y-3 p-4">
     <div class="flex items-center"><h2 class="text-lg font-semibold">📷 Take a photo</h2>
       <button type="button" data-close class="btn-ghost ml-auto" aria-label="Close">✕</button></div>
     <video class="max-h-[60dvh] w-full rounded-lg bg-black object-contain" playsinline muted autoplay></video>
+    <button type="button" data-switch class="btn-secondary hidden w-full">🔄 Switch camera</button>
     <button type="button" data-shoot class="btn-primary w-full py-4 text-lg">📸 Take it</button></div>`;
   const video = d.querySelector("video");
   video.srcObject = stream;
+  const cams = (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter((c) => c.kind === "videoinput");
   return new Promise((resolve) => {
     let done = false;
     const finish = (file) => {
@@ -89,6 +106,21 @@ async function shoot() {
       stream.getTracks().forEach((t) => t.stop());
       if (d.open) d.close();
       resolve(file);
+    };
+    const sw = d.querySelector("[data-switch]");
+    if (cams.length > 1) sw.classList.remove("hidden");
+    sw.onclick = async () => {
+      const now = stream.getVideoTracks()[0]?.getSettings().deviceId;
+      const next = cams[(cams.findIndex((c) => c.deviceId === now) + 1) % cams.length];
+      stream.getTracks().forEach((t) => t.stop()); // one camera at a time on most phones
+      try {
+        stream = await open(next.deviceId);
+        remember(next.deviceId);
+      } catch (e) {
+        stream = await open(""); // the one that worked before
+        toast(`${cameraProblem(e)} Went back to the first camera.`, true);
+      }
+      video.srcObject = stream;
     };
     d.onclose = () => finish(undefined);
     d.onclick = (e) => { if (e.target === d || e.target.closest("[data-close]")) finish(undefined); };
