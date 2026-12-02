@@ -37,16 +37,27 @@ export async function checkForUpdates() {
     });
 }
 
-// watchServerVersion: each time the app comes back to the front, ask which
-// version the server runs; a different one means this page is out of date.
+// watchServerVersion: when the app comes back to the front, and once a minute while it
+// stays open, ask which version the server runs; a different one means this page is out of date.
 export function watchServerVersion(loaded) {
-  document.addEventListener("visibilitychange", async () => {
+  const check = async () => {
     if (document.visibilityState !== "visible") return;
     try {
       const me = await get("/api/me");
-      if (!me.version || me.version === loaded) return;
+      if (!me.version || me.version === loaded || $("#update-reload")) return;
       banner("RecipeBank was updated.", `<button type="button" id="update-reload" class="btn-secondary min-h-0 px-3 py-1 text-sm">Reload</button>`);
-      $("#update-reload").onclick = () => location.reload();
+      $("#update-reload").onclick = freshReload;
     } catch { /* offline or signed out */ }
-  });
+  };
+  document.addEventListener("visibilitychange", check);
+  setInterval(check, 60000);
+}
+
+// freshReload drops the app's saved copies and the old service worker, then loads again.
+async function freshReload() {
+  try {
+    for (const k of await caches.keys()) await caches.delete(k);
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+  } catch { /* no service worker: a plain reload is enough */ }
+  location.reload();
 }

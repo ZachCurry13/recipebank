@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.6] - 2026-12-02
+
+The "RecipeBank was updated" banner now shows up on its own.
+
+### 🔧 Fixes
+- **The update banner appears within a minute,** even if the app stays open on the screen. Before, it showed only when you switched back to the app.
+- **Its Reload button clears the app's saved copies first,** so an installed phone app really loads the new version.
+
 ## [0.9.5] - 2026-12-02
 
 The AI page now knows how much graphics memory your computer has.
