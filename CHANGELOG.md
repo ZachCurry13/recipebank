@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.5] - 2026-12-02
+
+The AI page now knows how much graphics memory your computer has.
+
+### 🤖 AI
+- **Graphics memory is remembered on the server.** Tell RecipeBank once how much your Ollama computer has (or let it measure), and every phone and computer sees the same answer. The Ollama card and the new AI card use it.
+- **The AI card shows it,** and asks when it doesn't know. **Test the models** now measures the card first (up to a minute), or asks you if it can't.
+- **Tested models that are too big for the card are marked.** Their time says little because they ran slowly, so judge them by whether they read the card right.
+- After updating, open Admin → AI and check the graphics memory line. A measured "at least X GB" is only a minimum and never triggers a warning.
+
 ## [0.9.4] - 2026-12-02
 
 A simpler **AI** page in Admin that sets itself up.

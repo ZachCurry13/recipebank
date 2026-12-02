@@ -29,7 +29,7 @@ few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were 
   under "Advanced". **Checked:** the page, the Ollama find, the card measuring and the plan step in a browser at
   desktop and 360 px; the pick logic by a Node script. **Not run:** an actual download, the switch and test after it,
   the online path with a real key, a real handwriting accuracy gain. No Go changed.
-- **Graphics memory is now remembered (branch `feature/gpu-memory`, not pushed, not released):** from a bug report on
+- **Graphics memory is now remembered (released in 0.9.5):** from a bug report on
   0.9.4 ("you're testing models but have no idea how much GPU memory it has"). Setting `ollama_vram_gb` holds what the
   admin said; the GPU call uses it when none is sent; the AI card shows it, asks when unknown (and measures before
   "Test the models"), and marks tested models too big for the card. `TestOllamaGPUUsesSavedMemory`; checked the card
