@@ -357,3 +357,11 @@ CREATE TABLE IF NOT EXISTS embeddings (
     hash      TEXT NOT NULL,
     vec       BLOB NOT NULL
 );
+
+-- One-time links that let a family member make their own sign-in (only the token's hash is kept).
+CREATE TABLE IF NOT EXISTS invites (
+    token_hash TEXT PRIMARY KEY,
+    person_id  INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+    role       TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+);

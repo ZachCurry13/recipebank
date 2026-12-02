@@ -23,6 +23,7 @@ import { renderEvent } from "./event.js";
 import { renderBooks } from "./books.js";
 import { renderBook } from "./book.js";
 import { firstRun } from "./firstrun.js";
+import { renderJoin } from "./join.js";
 import { checkForUpdates, watchServerVersion } from "./updatebanner.js";
 import { wireFind } from "./find.js";
 import { watchActivity } from "./activity.js";
@@ -59,7 +60,7 @@ const NAV_OF = { recipe: null, edit: "add", collection: "collections", season: "
   event: "events", book: "books", home: "kitchen", supplies: "pantry", family: "profile" };
 
 function showOnly(id) {
-  for (const v of ["#setup-view", "#login-view", "#app-view"]) $(v).classList.toggle("hidden", v !== id);
+  for (const v of ["#setup-view", "#login-view", "#join-view", "#app-view"]) $(v).classList.toggle("hidden", v !== id);
 }
 
 export async function refreshInfo() {
@@ -197,6 +198,16 @@ async function boot() {
       if (!location.hash) location.hash = "#/shopping";
       await showApp();
     } else {
+      const join = location.hash.match(/^#\/join\/([\w-]+)/);
+      if (join) {
+        showOnly("#join-view");
+        renderJoin($("#join-box"), join[1], async (user) => {
+          state.user = user;
+          location.hash = "#/profile";
+          await showApp();
+        });
+        return;
+      }
       const setup = await get("/api/setup").catch(() => ({ needed: false }));
       showOnly(setup.needed ? "#setup-view" : "#login-view");
     }

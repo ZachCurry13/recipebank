@@ -120,6 +120,9 @@ func (s *Server) handleSaveRecipe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.learnMisreads(aiLines, rc.Ingredients)
+	if _, edit := pathID(r, "id"); !edit {
+		s.notifyNewRecipe(id, rc.Title, auth.UserFrom(r))
+	}
 	writeJSON(w, http.StatusOK, map[string]int64{"id": id})
 }
 

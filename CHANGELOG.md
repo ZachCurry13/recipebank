@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.9] - 2026-12-02
+
+Invite family members with a link, and get told when someone adds a recipe.
+
+### 👪 Family
+- **Invite to sign in.** On the Family page, an admin taps **✉️ Invite to sign in** under a person, picks Parent or Kid, and sends the link by text or email. They open it, pick their own username and password, and are signed in, already linked to their allergies and diets. The link works once, for 7 days; making a new one stops the old one. People who already sign in show their username instead.
+- Accounts are still listed under Admin, with roles, password resets and removal.
+
+### 🔔 Notifications
+- **"Someone added a new recipe"** is a new choice under Me → Phone notifications. It is off until you turn it on, and you're never told about recipes you add yourself.
+
 ## [0.9.8] - 2026-12-02
 
 Printed recipe pages can lead back to their website.

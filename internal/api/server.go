@@ -131,6 +131,8 @@ func (s *Server) Router() http.Handler {
 
 		r.Get("/setup", s.handleSetupStatus)
 		r.Post("/setup", s.handleSetup)
+		r.Get("/join/{token}", s.handleInviteShow) // a family invite, no sign-in
+		r.Post("/join/{token}", s.handleInviteJoin)
 		r.Post("/auth/login", s.handleLogin)
 		r.Post("/auth/logout", s.handleLogout)
 

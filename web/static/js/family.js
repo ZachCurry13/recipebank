@@ -3,6 +3,7 @@
 import { get, post, put, del } from "./api.js";
 import { $, $$, esc, attempt, canManage, sheet, toast, HEAT } from "./ui.js";
 import { refreshInfo } from "./app.js";
+import { inviteSheet } from "./invite.js";
 import { allowFields, wireAllowFields, allowFor } from "./allowfields.js";
 
 const SEVERITY = [
@@ -17,6 +18,14 @@ const SENSITIVITY_IDEAS = ["essential oils", "fragrance", "coconut", "alcohol", 
 export async function renderFamily(view, params, state) {
   const [people, info] = [await get("/api/people"), state.info || (await refreshInfo())];
   const manage = canManage(state.user);
+  const admin = state.user.role === "admin";
+  const users = admin ? await get("/api/admin/users") : [];
+  const signIn = (p) => {
+    if (!admin || p.is_guest) return "";
+    const u = users.find((x) => x.person_id === p.id);
+    return u ? `<p class="text-xs text-slate-400">Signs in as ${esc(u.username)}</p>`
+      : `<button data-invite="${p.id}" class="btn-ghost min-h-0 px-2 py-1 text-sm">✉️ Invite to sign in</button>`;
+  };
   const pets = new Set(info.pets || []);
   const allergenName = (k) => (info.all_allergens || []).find((a) => a.key === k)?.label || k;
   const dietName = (k) => (info.diets || []).find((d) => d.key === k)?.label || k;
@@ -42,6 +51,7 @@ export async function renderFamily(view, params, state) {
           ${manage ? `<button data-edit="${p.id}" class="btn-ghost ml-auto min-h-0 px-2 py-1">✎ Edit</button>` : ""}</div>
         <div class="flex flex-wrap gap-1">${rules || `<span class="text-sm text-slate-400">Eats anything</span>`}
           ${p.heat_max >= 0 ? `<span class="chip-info">Heat up to ${p.heat_max ? "🌶️".repeat(p.heat_max) : "none"}</span>` : ""}</div>
+        ${signIn(p)}
       </div>`;
     }).join("")}</div>
     <div class="card mt-6 space-y-2">
@@ -54,6 +64,7 @@ export async function renderFamily(view, params, state) {
   if (add) add.onclick = () => editPerson(null, info, () => renderFamily(view, params, state));
   $$("[data-edit]", view).forEach((b) => (b.onclick = () =>
     editPerson(people.find((p) => p.id === Number(b.dataset.edit)), info, () => renderFamily(view, params, state))));
+  $$("[data-invite]", view).forEach((b) => (b.onclick = () => inviteSheet(people.find((p) => p.id === Number(b.dataset.invite)))));
   $$("[data-pet]", view).forEach((b) => (b.onclick = () => attempt(async () => {
     b.classList.toggle("on");
     const on = $$("[data-pet].on", view).map((x) => x.dataset.pet);
