@@ -17,7 +17,7 @@ few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were 
   returned), so anyone with the link can read recipes, names and allergies. Passwords, keys and tokens are hidden by
   name (`applog.Redact`); photos are never kept. Tested by `TestBugReport` and in the browser at desktop and 360 px.
   **Not checked:** a real crash, a link through Remote access, how big a busy report gets.
-- **One link for every bug report (branch `feature/bug-index`, not pushed, not released):** Admin -> "Bug reports link"
+- **One link for every bug report (released in 0.9.3):** Admin -> "Bug reports link"
   makes `/bugs/<token>`, a JSON list of every unexpired report with a path to each; 30 days; a new link replaces
   the old one; "End the link" removes it. `DELETE /bugs/<token>/<id>` removes a resolved report (the owner OK'd Claude deleting resolved ones with the list link they share). Tested by `TestBugList` and in the browser. Needs a CHANGELOG section at release.
 - **Photo reading with a thinking model (found 2026-12-01):** Qwen 3.5 4B on Ollama (a thinking model) spent its whole

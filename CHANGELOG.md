@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.9.3] - 2026-12-02
+
+One link for every bug report, and resolved reports can be cleared away without you.
+
+### 🐞 Bug reports
+- **Admin → Bug reports link** makes one link that lists every saved report (each lasts 30 days) and opens any of them. It works for 30 days, **Make a link** replaces the old one, and **End the link** stops it. Anyone with it can read the reports, which include recipes, names and allergies, so share it only with whoever is fixing problems.
+- **Resolved reports can be deleted through that same link**, so whoever fixes a problem can clear its report and you don't have to. The report form's own **Delete report** button still works too.
+- After updating, make the link once in Admin and send it.
+
 ## [0.9.2] - 2026-12-01
 
 **Report a bug**, with a link that shows what was happening.
