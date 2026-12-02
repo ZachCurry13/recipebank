@@ -1,12 +1,11 @@
 // Admin → Ollama (from NovelCheck): find the Ollama server, see what its
 // graphics card can hold, download models with a progress bar, and choose
 // which RecipeBank uses for text and for photos, with no terminal needed.
-import { get, post, qs } from "./api.js";
+import { get, post, put, qs } from "./api.js";
 import { $, $$, esc, attempt, toast, sheet } from "./ui.js";
 import { pickRows, fillPicks, picked } from "./ollamapick.js";
 
 const GB = 1 << 30;
-const vramKey = (url) => `rb:vram:${url}`;
 
 function gpuText(g, msg) {
   const gb = (b) => (b / GB).toFixed(b >= 10 * GB ? 0 : 1);
@@ -19,8 +18,8 @@ function gpuText(g, msg) {
   return msg ? `${text} (${msg})` : text;
 }
 
-const store = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* private mode */ } };
-const read = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+// The graphics memory is kept on the server, so every phone and computer sees the same answer.
+const rememberVram = (v) => put("/api/admin/settings", { ollama_vram_gb: v }).catch(() => {});
 
 // renderOllama draws the card; done runs after a model is chosen (settings changed).
 export function renderOllama(box, s, done) {
@@ -63,7 +62,7 @@ export function renderOllama(box, s, done) {
     data.servers.forEach((srv) => servers.set(srv.url, srv));
     $$("[data-server]", list).forEach((card) => {
       fillPicks(card, servers.get(card.dataset.server), data.catalog);
-      const saved = read(vramKey(card.dataset.server));
+      const saved = s.ollama_vram_gb || "";
       $("[data-gpu-manual]", card).value = saved;
       loadGPU(card, saved === "" ? {} : { vram_gb: saved });
     });
@@ -119,7 +118,7 @@ export function renderOllama(box, s, done) {
     const m = e.target.closest("[data-gpu-manual]");
     if (!m) return;
     const card = m.closest("[data-server]");
-    store(vramKey(card.dataset.server), m.value);
+    rememberVram(m.value);
     loadGPU(card, m.value === "" ? {} : { vram_gb: m.value });
   });
   box.addEventListener("click", (e) => {
@@ -133,7 +132,7 @@ export function renderOllama(box, s, done) {
     else if (act === "gpu") {
       $("[data-gpu-text]", card).textContent = "Checking… this loads the biggest model for a moment (up to a minute).";
       $("[data-gpu-manual]", card).value = "";
-      store(vramKey(card.dataset.server), null);
+      rememberVram("");
       loadGPU(card, { probe: "1" });
     }
   });

@@ -175,7 +175,11 @@ func (s *Server) handleOllamaGPU(w http.ResponseWriter, r *http.Request) {
 	}
 	var g ollama.GPU
 	var msg string
-	if v := r.URL.Query().Get("vram_gb"); v != "" {
+	v := r.URL.Query().Get("vram_gb")
+	if v == "" && r.URL.Query().Get("probe") != "1" {
+		v = s.Store.Setting(store.KeyOllamaVRAM) // what the admin told RecipeBank before
+	}
+	if v != "" {
 		gb, err := strconv.ParseFloat(v, 64)
 		if err != nil || gb < 0 || gb > 512 {
 			writeErr(w, http.StatusBadRequest, "choose a graphics memory size")

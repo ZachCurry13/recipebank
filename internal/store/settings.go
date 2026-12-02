@@ -16,6 +16,7 @@ const (
 	KeyLLMVisionModel    = "llm_vision_model"   // for photos; "" = the main model
 	KeyLLMJSONMode       = "llm_json_mode"
 	KeyLLMTimeoutSeconds = "llm_timeout_seconds" // 0 = automatic
+	KeyOllamaVRAM        = "ollama_vram_gb"      // the Ollama computer's graphics memory in GB as the admin said ("0" = none, "" = not told)
 
 	KeySessionDays   = "session_days"   // "keep me signed in" length; renewed while in use
 	KeyAllergenList  = "allergen_list"  // "us" (the 9 major US allergens) or "eu" (the EU's 14)

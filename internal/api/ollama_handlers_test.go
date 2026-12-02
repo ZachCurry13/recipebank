@@ -168,3 +168,23 @@ func TestOllamaTools(t *testing.T) {
 		t.Fatalf("bad model name: %d", code)
 	}
 }
+
+// The graphics memory the admin gave is remembered and used when a request doesn't carry one.
+func TestOllamaGPUUsesSavedMemory(t *testing.T) {
+	c, _ := setup(t)
+	var got struct {
+		GPU struct {
+			Kind      string `json:"kind"`
+			VRAMBytes int64  `json:"vram_bytes"`
+		} `json:"gpu"`
+	}
+	c.do("PUT", "/api/admin/settings", map[string]string{"ollama_vram_gb": "8"}, nil)
+	if code := c.do("GET", "/api/admin/ollama/gpu?url=http://127.0.0.1:1", nil, &got); code != 200 || got.GPU.Kind != "manual" || got.GPU.VRAMBytes != 8<<30 {
+		t.Fatalf("saved 8 GB: %d %+v", code, got)
+	}
+	c.do("PUT", "/api/admin/settings", map[string]string{"ollama_vram_gb": "0"}, nil)
+	c.do("GET", "/api/admin/ollama/gpu?url=http://127.0.0.1:1", nil, &got)
+	if got.GPU.Kind != "none" {
+		t.Fatalf("saved 0: %+v", got)
+	}
+}

@@ -24,7 +24,7 @@ var editableKeys = map[string]bool{
 	store.KeySMTPPassword: true, store.KeySMTPFrom: true, store.KeyCurrency: true, store.KeyBudgetWeekly: true, store.KeyEmailWho: true,
 	store.KeyPhotoProvider: true, store.KeyPhotoBaseURL: true, store.KeyPhotoAPIKey: true, store.KeyPhotoModel: true,
 	store.KeyPhotoJSONMode: true, store.KeyLLMPriceIn: true, store.KeyLLMPriceOut: true, store.KeyPhotoPriceIn: true,
-	store.KeyPhotoPriceOut: true,
+	store.KeyPhotoPriceOut: true, store.KeyOllamaVRAM: true,
 }
 
 func init() {

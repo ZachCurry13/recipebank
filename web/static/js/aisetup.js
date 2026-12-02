@@ -1,10 +1,9 @@
 // Admin → AI → "Set up on my computer": finds Ollama, checks the graphics card, picks the best
 // text and photo model that fit, asks before downloading, then downloads, switches to them and
 // runs the speed test, using the same calls as the Ollama card.
-import { get, post, qs } from "./api.js";
+import { get, post, put, qs } from "./api.js";
 import { $, esc } from "./ui.js";
 
-const readVram = (url) => { try { return localStorage.getItem(`rb:vram:${url}`) || ""; } catch { return ""; } };
 const have = (srv, name) => srv.models.includes(name) || srv.models.includes(`${name}:latest`);
 const spin = (msg) => `<p class="text-sm text-slate-300">⏳ ${esc(msg)}</p>`;
 const FITS = ["best_powerful", "best", "powerful", "fits", "cpu_ok"];
@@ -53,9 +52,8 @@ export function ownComputerSetup(box, reload) {
       return;
     }
     say(spin("Checking what its graphics card can hold…"));
-    const v = vram || readVram(srv.url);
-    let g = await get("/api/admin/ollama/gpu" + qs({ url: srv.url, vram_gb: v })).catch((e) => ({ error: e.message }));
-    if (!v && !g.error && g.gpu.kind === "unknown" && srv.models.length) { // nothing loaded to measure from: load one briefly
+    let g = await get("/api/admin/ollama/gpu" + qs({ url: srv.url, vram_gb: vram })).catch((e) => ({ error: e.message }));
+    if (!vram && !g.error && g.gpu.kind === "unknown" && srv.models.length) { // nothing loaded to measure from: load one briefly
       say(spin("Measuring its graphics card by loading a model for a moment (up to a minute)…"));
       g = await get("/api/admin/ollama/gpu" + qs({ url: srv.url, probe: "1" })).catch((e) => ({ error: e.message }));
     }
@@ -64,7 +62,7 @@ export function ownComputerSetup(box, reload) {
         <div class="mt-2 flex flex-wrap gap-2"><select data-mem class="input w-auto"><option value="0">No graphics card</option>
         ${[4, 6, 8, 10, 12, 16, 20, 24, 32, 48].map((n) => `<option value="${n}">${n} GB</option>`).join("")}</select>
         <button type="button" data-go class="btn-primary">Continue</button></div>`);
-      $("[data-go]", box).onclick = () => { try { localStorage.setItem(`rb:vram:${srv.url}`, $("[data-mem]", box).value); } catch { /* private mode */ } start(srv.url, $("[data-mem]", box).value); };
+      $("[data-go]", box).onclick = async () => { const v = $("[data-mem]", box).value; await put("/api/admin/settings", { ollama_vram_gb: v }); start(srv.url); };
       return;
     }
     plan(srv, g);
@@ -86,7 +84,7 @@ export function ownComputerSetup(box, reload) {
     $("[data-go]", box).onclick = () => run(srv, g, { text: c.text.name, photos: c.photos.name });
     $("[data-cancel]", box).onclick = reload;
     const mem = $("[data-mem]", box);
-    if (mem) mem.onchange = () => { if (!mem.value) return; try { localStorage.setItem(`rb:vram:${srv.url}`, mem.value); } catch { /* private mode */ } start(srv.url, mem.value); };
+    if (mem) mem.onchange = async () => { if (!mem.value) return; await put("/api/admin/settings", { ollama_vram_gb: mem.value }); start(srv.url); };
   }
 
   // run downloads what's missing, switches to the models and tests them; only the jobs in "models" are done.
