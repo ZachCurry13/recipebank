@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.2] - 2026-12-01
+
+**Report a bug**, with a link that shows what was happening.
+
+### 🐞 Bug reports
+- **More → Report a bug.** Say what went wrong and RecipeBank saves your note with what you did on that screen just before (taps, pages, requests, errors) and the server's recent activity, behind a link that works for 30 days. No sign-in is needed to open it, so it can be sent to whoever is fixing the problem. **Delete report** ends the link at once.
+- **The report includes content:** what was typed, and the recipes and AI answers sent and returned, so anyone with the link can read recipes, names and allergies until it expires or is deleted. Passwords, keys and tokens are always hidden, and photos are never kept.
+- The activity is kept in memory only: it is cleared when RecipeBank restarts.
+- After updating, make a test report from a phone once and open the link from outside your home (Remote access must be on for that).
+
 ## [0.9.1] - 2026-12-01
 
 A security update, a safer **From a link**, and handwritten cards that read on a home AI.
