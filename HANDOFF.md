@@ -4,9 +4,15 @@ Shared between the owner's two computers through git. **Read it at the start of 
 few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were agreed and built, are in
 `docs/HANDOFF-ARCHIVE.md`; what each version does is in `CHANGELOG.md`.
 
-## 1. Where things stand (2026-12-01)
+## 1. Where things stand (2026-12-02)
 
-- **Released:** 0.9.1 (2026-12-01), built and published by the Docker workflow (run succeeded; GitHub Release
+- **Latest release: 0.9.9** (2026-12-02), everything pushed to `main`. Since 0.9.5: 0.9.6 update banner checks every
+  minute and Reload clears saved copies; 0.9.7 "Switch camera" in the camera window (remembered per phone); 0.9.8 printed
+  web address on a photographed page offers the website's recipe (only if the title matches), and a printed "1/2" asks
+  for the missing page; 0.9.9 Family invite links (one-time, 7 days, parent or kid) and a "new recipe" notification
+  (off by default). Not tried on a real phone: switch camera, the printed-address offer, the new notification.
+  Bug reports from the owner are still open; deleting them needs the Admin "Bug reports link".
+- **Earlier:** 0.9.1 (2026-12-01), built and published by the Docker workflow (run succeeded; GitHub Release
   `v0.9.1` exists). `main` is at the release commit. It holds the November sweep (x/net 0.62.0 fixing GO-2026-6860,
   x/crypto 0.59.0, the page reader only connects to internet addresses, cloudflared 2026.10.7, sqlite 1.62.0, routes
   moved to `routes.go`, newer CI actions) and the photo fix below. 0.9.0 had the x/net hole.
