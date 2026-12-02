@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.4] - 2026-12-02
+
+A simpler **AI** page in Admin that sets itself up.
+
+### 🤖 AI
+- **Admin now opens with one AI card.** It says in plain words what reads words and what reads photos, and whether each is answering.
+- **Set up on my computer:** RecipeBank finds Ollama, checks what its graphics card can hold, picks the best text and photo models that fit, tells you how much it will download and asks first. Then it downloads them, switches to them and tests them on a made-up recipe card. If the photo model misses parts of the card, it offers to try a bigger one that fits. If it can only measure a minimum for the card, a menu lets you say how much memory it really has.
+- **Use an online service:** pick Google, OpenAI or Claude and paste the key. RecipeBank finds a model the service still has, saves it and tests it. Photos you add are sent to that company to be read.
+- **Tested models, best first:** each test is remembered. Models that read the card right and fastest are listed first, with **Use this** to switch.
+- **Everything from before is still there** under **Advanced AI settings**: the full form, the Ollama card, the check-up and search by meaning.
+- After updating, open Admin and try **Set up on my computer** or **Test the models** once. A real download, the switch and the test afterward have not been run on a server yet.
+
 ## [0.9.3] - 2026-12-02
 
 One link for every bug report, and resolved reports can be cleared away without you.
