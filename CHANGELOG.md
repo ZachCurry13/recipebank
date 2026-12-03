@@ -5,7 +5,7 @@
 Reading a photo no longer depends on the phone staying connected.
 
 ### 📷 Photos
-- **The server finishes reading on its own.** If the phone's screen turns off, you switch apps, or the signal drops while a photo is being read, the server keeps going. The recipe then waits under **Read later** on the Add page as "Ready to check", with a "Ready to check" notification if you turned those on. Before, the reading was thrown away and the phone said "Can't reach RecipeBank".
+- **The server finishes reading on its own.** If the phone's screen turns off, you switch apps, or the signal drops while a photo is being read, the server keeps going. The recipe then waits under **Read later** on the Add page as "Ready to check", with a "Ready to check" notification if you turned those on. Before, the reading was thrown away and the phone said "Can't reach RecipeBank". This also covers reads that take longer than the remote-access connection allows (about 100 seconds, shown as error 524).
 - **Home & Care photos stay in Home & Care.** Since 0.9.8, a photo read under Home & Care could open as a Kitchen draft.
 
 ## [0.9.9] - 2026-12-02

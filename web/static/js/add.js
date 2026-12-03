@@ -106,11 +106,12 @@ export function renderAdd(view, params, state) {
       }
       editRecipe(view, draft.recipe, draft);
     } catch (e) {
-      if (e.status === 0 && path === "/api/import/photo" && navigator.onLine !== false) {
-        // The phone dropped the connection (screen off, weak signal); the server keeps reading on its own.
+      const cut = (e.status === 0 && navigator.onLine !== false) || ([502, 504, 524].includes(e.status) && !e.data?.error); // from the tunnel, not RecipeBank (524: its ~100 s limit)
+      if (cut && path === "/api/import/photo") {
+        // The connection was cut (screen off, weak signal, or a slow read through the tunnel); the server keeps reading.
         photos = [];
         draw();
-        toast("Your phone lost the connection. If the photo reached the server, it keeps reading and the recipe shows up under Read later on this page. If nothing shows up in a few minutes, try again.");
+        toast("The connection was cut before the reading finished. If the photo reached the server, it keeps reading and the recipe shows up under Read later on this page. If nothing shows up in a few minutes, try again.");
         return;
       }
       if (!e.data?.later) throw e;
