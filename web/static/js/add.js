@@ -39,10 +39,11 @@ export function renderAdd(view, params, state) {
         ${[["kitchen", "🍲 Kitchen"], ["home", "🧴 Home & Care"]].map(([a, l]) =>
           `<a href="#/add?area=${a}&way=${way}" class="pick ${area === a ? "on" : ""}">${l}</a>`).join("")}
       </div>` : ""}
-      <div class="mb-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-6">${ways.map(([k, ico, label, help]) => `
-        <button data-way="${k}" class="card min-w-0 text-left ${way === k ? "ring-2 ring-emerald-600" : ""}">
-          <div class="text-2xl">${ico}</div><div class="font-semibold">${label}</div>
-          <div class="text-xs text-slate-400">${help}</div></button>`).join("")}</div>
+      <div class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">${ways.map(([k, ico, label, help]) => `
+        <button data-way="${k}" class="card flex min-w-0 items-center gap-2 p-3 text-left sm:block sm:p-4 ${way === k ? "ring-2 ring-emerald-600" : ""}">
+          <span class="text-2xl" aria-hidden="true">${ico}</span><span class="min-w-0 text-sm font-semibold sm:block sm:text-base">${label}</span>
+          <span class="hidden text-xs text-slate-400 sm:block">${help}</span></button>`).join("")}</div>
+      <p class="-mt-2 mb-3 text-xs text-slate-400 sm:hidden">${ways.find(([k]) => k === way)?.[3] || ""}</p>
       <div id="way" class="card space-y-3"></div>`;
     $$("[data-way]", view).forEach((b) => (b.onclick = () => { way = b.dataset.way; draw(); }));
     laterList($("#later", view), view);
