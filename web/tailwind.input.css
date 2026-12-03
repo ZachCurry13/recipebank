@@ -113,3 +113,15 @@ html.light .dialog::backdrop { background: rgb(15 23 42 / 0.45); }
 }
 .print-only { display: none; }
 .more-menu summary::-webkit-details-marker { display: none; }
+
+/* Folded sections (js/sections.js): a row per section; cards inside lose their own frame. */
+.fold { padding: 0; }
+.fold-head { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1rem; cursor: pointer; list-style: none; min-height: 3.25rem; }
+.fold-head::-webkit-details-marker { display: none; }
+.fold-mark { font-size: 1.4rem; line-height: 1; transition: transform 0.15s; }
+.fold[open] > .fold-head .fold-mark { transform: rotate(90deg); }
+.fold[open] > .fold-head { border-bottom: 1px solid rgb(var(--slate-800)); }
+.fold-body { padding: 1rem; }
+.fold-body .card { background: transparent; box-shadow: none; padding: 0; border-radius: 0; }
+.fold-body > * + * { margin-top: 1.25rem; }
+.fold-body .card > h2:first-child, .fold-body .card > .flex:first-child > h2 { display: none; }
