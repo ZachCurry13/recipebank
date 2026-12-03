@@ -12,6 +12,13 @@ few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were 
   for the missing page; 0.9.9 Family invite links (one-time, 7 days, parent or kid) and a "new recipe" notification
   (off by default). Not tried on a real phone: switch camera, the printed-address offer, the new notification.
   Bug reports from the owner are still open; deleting them needs the Admin "Bug reports link".
+- **Redesign (branch `feature/themes`, planned 0.10.0, NOT released, NOT on main):** themes in `web/static/themes/`
+  (dark, light, new Warm), `docs/DESIGN.md` rules, and the busiest pages reworked (recipe, Admin, Me, Plan, Add, Edit,
+  What's new, one main button per screen). Checked in a local browser at 360 px in all three themes; not on a phone.
+  Waiting for the owner to look and say whether to release.
+- **Released since:** 0.9.10 (photo reading keeps going on the server when the phone or the tunnel cuts the
+  connection; reads over ~100 s through Cloudflare end up under Read later). Photo reads on the owner's setup take
+  over 2 minutes: cause unknown, the owner was asked to run Admin → AI → Test the models and send a bug report.
 - **Earlier:** 0.9.1 (2026-12-01), built and published by the Docker workflow (run succeeded; GitHub Release
   `v0.9.1` exists). `main` is at the release commit. It holds the November sweep (x/net 0.62.0 fixing GO-2026-6860,
   x/crypto 0.59.0, the page reader only connects to internet addresses, cloudflared 2026.10.7, sqlite 1.62.0, routes

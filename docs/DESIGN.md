@@ -25,7 +25,14 @@ named by job), and Apple's Human Interface Guidelines on hierarchy and space.
 
 ## Pages done
 
-- Recipe page (0.10.0): the safety answer first, then **Start cooking**, **Add to list** and **⋯ More**; picking
-  who's eating is folded; the rating moved to the bottom.
+- Recipe page: the safety answer first, then **Start cooking**, **Add to list** and **⋯ More**; picking who's eating
+  is folded; the rating moved to the bottom.
+- Admin and Me: one folded section per topic (`js/sections.js`), opened one at a time, the last one remembered.
+- Plan: one main button, week arrows, and one row of "+ Dinner" buttons per day in place of an empty row per meal.
+- Add: compact two-column choices on phones, so the form starts on the first screen.
+- Edit: the optional details (makes, course, cuisine, heat) are folded.
+- What's new: the newest three versions in full, older ones folded.
+- Library, Tonight, Pantry, a collection, Cookbooks: at most one main button showing.
 
-Next candidates: Admin, Add a recipe, the Library.
+Not changed on purpose: the allergy lines on each ingredient ("I checked the label") stay visible (rule 7).
+Not yet looked at closely: events, the cookbook printer, the guest and TV pages, the sign-in pages.
