@@ -2,9 +2,15 @@
 
 ## [0.10.0] - 2026-12-02
 
-A calmer recipe page, and a new Warm theme.
+A calmer app, and a new Warm theme.
 
 ### 🎨 Look
+- **Admin and Me are a short list.** Each topic (AI, House settings, Accounts, Backup, Notifications…) is one line you tap to open; one opens at a time, and the page remembers the last one you used.
+- **The meal plan is shorter.** One "Plan my week" button, arrows for the week, and one row of small "+ Breakfast / + Lunch / + Dinner" buttons per day in place of an empty row for every meal.
+- **Add a recipe** shows its choices as compact tiles on phones, so the form is on the first screen.
+- **Editing a recipe** folds the optional details (makes, course, cuisine, heat) under "More details".
+- **What's new** shows the newest three versions; older notes are folded.
+- **One main button per screen** on the library, Tonight, the pantry and collections; the rest are plainer or under ⋯ More.
 - **The recipe page is calmer.** Who can eat it comes first, then one big **Start cooking** button, with **Add to list** and **⋯ More** beside it. Print, share, email, edit, collections and delete are under More. Choosing who's eating folds away (tap "Who's eating … change"), and the star rating moved to the bottom.
 - **New Warm theme** (Me → Theme): light cream paper, a terracotta main button and a serif heading.
 - **Themes live in one folder** (`web/static/themes/`, one file per theme, with a README saying what each color does). Changing a color no longer needs a rebuild of the CSS.
