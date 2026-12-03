@@ -9,6 +9,7 @@ import { renderBackup } from "./backup.js";
 import { renderBugAccess } from "./bugaccess.js";
 import { photoAI, wirePhotoAI, photoSettings } from "./photoai.js";
 import { renderFeatures } from "./featuresadmin.js";
+import { section, wireSections } from "./sections.js";
 import { renderOllama } from "./ollamaadmin.js";
 import { renderEmbed } from "./embedadmin.js";
 import { presetPicker, wirePresets, priceFields, modelLister, wireModelLister } from "./aipresets.js";
@@ -22,7 +23,8 @@ export async function renderAdmin(view, params, state) {
   const opt = (v, cur, label) => `<option value="${v}" ${cur === v ? "selected" : ""}>${label}</option>`;
   view.innerHTML = `
     <h1 class="mb-4 text-2xl font-bold">⚙️ Admin</h1>
-    <div id="aiguide"></div>
+    <div class="space-y-2">
+    ${section("ai", "🤖", "AI", "Reads photos and pasted recipes", `<div id="aiguide"></div>
     <details id="ai-adv" class="mt-4"><summary class="cursor-pointer text-sm font-semibold text-slate-300">Advanced AI settings (every field, Ollama models, check-up, search by meaning)</summary>
       <form id="ai" class="card mt-4 space-y-3">
         <h2 class="font-semibold">AI settings</h2>
@@ -54,10 +56,9 @@ export async function renderAdmin(view, params, state) {
       <div id="aitools" class="mt-4"></div>
       <div id="ollama" class="mt-4"></div>
       <div id="embed" class="mt-4"></div>
-    </details>
-    <div class="mt-4 grid gap-4 lg:grid-cols-2">
+    </details>`)}
+    ${section("house", "🏠", "House settings", "Allergen list, units, reminders, budget", `
       <form id="house" class="card space-y-3">
-        <h2 class="font-semibold">House settings</h2>
         <label class="block"><span class="label">Allergen list</span><select name="allergen_list" class="input">
           ${opt("us", s.allergen_list, "US: the 9 major allergens")}${opt("eu", s.allergen_list, "EU: 14 (adds gluten, celery, mustard, lupin, molluscs, sulphites)")}</select></label>
         <label class="block"><span class="label">Units</span><select name="default_units" class="input">
@@ -81,16 +82,11 @@ export async function renderAdmin(view, params, state) {
           Tell me when a new version is out (asks GitHub every few hours)</label>
         <button class="btn-primary">Save</button>
         ${folders(s.folders)}
-      </form>
-    </div>
-    <div id="features" class="mt-4"></div>
-    <div id="hints" class="mt-4"></div>
-    <div id="mail" class="mt-4"></div>
-    <div id="backup" class="mt-4"></div>
-    <div id="bugs" class="mt-4"></div>
-    <div id="remote" class="mt-4"></div>
-    <div class="card mt-4 space-y-3">
-      <div class="flex flex-wrap items-center gap-2"><h2 class="mr-auto font-semibold">Accounts</h2><button id="new-user" class="btn-primary">➕ Add an account</button></div>
+      </form>`)}
+    ${section("features", "🧩", "Features", "Turn parts of the app on or off", `<div id="features"></div>`)}
+    ${section("accounts", "👤", "Accounts", "Who can sign in. Invite family from the Family page.", `
+    <div class="card space-y-3">
+      <div class="flex flex-wrap items-center gap-2"><a href="#/family" class="mr-auto text-sm underline">✉️ Invite from Family</a><button id="new-user" class="btn-secondary">➕ Add an account</button></div>
       <ul class="divide-y divide-slate-800">${users.map((u) => `
         <li class="flex flex-wrap items-center gap-2 py-2">
           <span class="min-w-0 basis-40 flex-1 break-words font-medium">${esc(u.username)}${u.id === state.user.id ? " (you)" : ""}</span>
@@ -100,7 +96,14 @@ export async function renderAdmin(view, params, state) {
           <button data-pw="${u.id}" class="btn-ghost">🔑 Password</button>
           ${u.id === state.user.id ? "" : `<button data-rm="${u.id}" class="btn-ghost text-rose-300">Remove</button>`}
         </li>`).join("")}</ul>
+    </div>`)}
+    ${section("backup", "💾", "Backup", "Download or restore everything", `<div id="backup"></div>`)}
+    ${section("remote", "🌐", "Remote access", "Use RecipeBank away from home", `<div id="remote"></div>`)}
+    ${section("mail", "✉️", "Email", "Send recipes and lists by email", `<div id="mail"></div>`)}
+    ${section("hints", "✍️", "Reading hints", "Words the AI misread before", `<div id="hints"></div>`)}
+    ${section("bugs", "🐞", "Bug reports link", "One link to every bug report", `<div id="bugs"></div>`)}
     </div>`;
+  wireSections(view, "admin", "ai");
 
   renderRemote($("#remote", view)).catch(() => {});
   renderEmbed($("#embed", view)).catch(() => {});
