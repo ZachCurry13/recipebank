@@ -61,7 +61,11 @@ func activity(next http.Handler) http.Handler {
 		next.ServeHTTP(tap, r)
 		status := tap.status
 		data["status"], data["ms"] = status, time.Since(start).Milliseconds()
-		if writes && tap.buf.Len() > 0 && (status >= 400 || strings.Contains(r.URL.Path, "/import") || strings.Contains(r.URL.Path, "/make")) {
+		job := strings.HasPrefix(r.URL.Path, "/api/jobs/")
+		if job && status == http.StatusAccepted {
+			return // "done yet?": only the finished answer is worth keeping
+		}
+		if (writes || job) && tap.buf.Len() > 0 && (status >= 400 || job || strings.Contains(r.URL.Path, "/import") || strings.Contains(r.URL.Path, "/make")) {
 			data["answer"] = applog.Body(tap.buf.Bytes(), tap.Header().Get("Content-Type"))
 		}
 		applog.Add("request", r.Method+" "+scrubPath(r.URL.Path), data)

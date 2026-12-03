@@ -71,12 +71,13 @@ func (s *Server) memberRoutes(r chi.Router) {
 
 // parentRoutes add and edit recipes and people.
 func (s *Server) parentRoutes(r chi.Router) {
-	r.Post("/import/url", s.handleImportURL)
-	r.Post("/import/photo", s.handleImportPhoto)
-	r.Post("/import/photo/again", s.handleReadAgain)
+	r.Post("/import/url", s.inBackground(s.handleImportURL, nil))
+	r.Post("/import/photo", s.inBackground(s.handleImportPhoto, s.photoToLater))
+	r.Post("/import/photo/again", s.inBackground(s.handleReadAgain, nil))
 	r.Post("/import/dish", s.handleDish)
 	r.Post("/import/dish/draft", s.handleDishDraft)
-	r.Post("/import/text", s.handleImportText)
+	r.Post("/import/text", s.inBackground(s.handleImportText, nil))
+	r.Get("/jobs/{id}", s.handleJob)
 	r.Post("/import/app", s.handleImportApp)
 	r.Get("/later", s.handleLaters)
 	r.Post("/later", s.handleAddLater)

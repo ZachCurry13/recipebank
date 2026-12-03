@@ -72,8 +72,8 @@ async function send(path, opts, retries = RETRIES) {
   }
 }
 
-export async function api(path, { method = "GET", body, raw = false, retries = RETRIES } = {}) {
-  const opts = { method, credentials: "same-origin", headers: {} };
+export async function api(path, { method = "GET", body, raw = false, retries = RETRIES, headers = {} } = {}) {
+  const opts = { method, credentials: "same-origin", headers: { ...headers } };
   if (method !== "GET") opts.headers["X-RecipeBank"] = "1";
   if (body !== undefined) {
     opts.headers["Content-Type"] = "application/json";
@@ -100,6 +100,29 @@ export async function api(path, { method = "GET", body, raw = false, retries = R
 }
 
 export const get = (p) => api(p);
+
+// postJob sends a long AI read as a background job, then asks "done yet?" every few seconds, so no
+// request stays open long enough for the remote-access tunnel (about 100 s) or a sleeping phone to cut it.
+export async function postJob(path, body = {}) {
+  const first = await api(path, { method: "POST", body, headers: { "X-RecipeBank-Job": "1" } });
+  if (!first?.job) return first; // an older server answered at once
+  const until = Date.now() + 12 * 60000;
+  while (Date.now() < until) {
+    await wait(3000);
+    let res;
+    try {
+      res = await api(`/api/jobs/${first.job}`, { raw: true });
+    } catch (e) {
+      if (e.status === 0) continue; // no signal for a moment: keep asking
+      throw e;
+    }
+    if (res.status === 202) continue;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new ApiError(res.status, data.error || res.statusText, data);
+    return data;
+  }
+  throw new ApiError(0, "The reading is taking very long. If it finishes, it will be under Read later on the Add page.");
+}
 export const post = (p, body = {}) => api(p, { method: "POST", body });
 export const put = (p, body) => api(p, { method: "PUT", body });
 export const patch = (p, body) => api(p, { method: "PATCH", body });

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.9.11] - 2026-12-03
+
+Slow AI readings no longer fail through remote access.
+
+### 📷 Photos
+- **The phone uploads, the server reads.** Reading a photo, reading a card again, or pasting text or a link the AI has to read now works in the background: the phone sends it, gets an answer at once, and asks "done yet?" every few seconds. No single request stays open, so remote access's limit of about 100 seconds (error 524) can't cut a slow reading off any more.
+- **Leave the app while it reads.** If the phone doesn't check back for about a minute and a half (screen off, another app), a photo reading goes to **Read later** with a "Ready to check" notification. Coming back to the page says where it went.
+- The AI itself is no faster: this only stops slow readings from failing.
+
 ## [0.9.10] - 2026-12-02
 
 Reading a photo no longer depends on the phone staying connected.

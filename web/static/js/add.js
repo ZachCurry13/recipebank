@@ -1,6 +1,6 @@
 // Add a recipe: from a link, photos of a card or page, pasted text, or typed in.
 // Every import comes back as an unsaved draft, checked for everyone.
-import { post } from "./api.js";
+import { post, postJob } from "./api.js";
 import { $, $$, esc, attempt, busy, featureOn, toast } from "./ui.js";
 import { shrinkPhoto, rotatePhoto } from "./photo.js";
 import { editRecipe } from "./editor.js";
@@ -96,7 +96,7 @@ export function renderAdd(view, params, state) {
   };
   const run = (btn, label, path, body) => attempt(() => busy(btn, label, async () => {
     try {
-      let draft = await post(path, { ...body, area });
+      let draft = await postJob(path, { ...body, area });
       const pick = path === "/api/import/photo" ? await askExtras(draft) : "photo";
       if (pick === "more") return; // the photos stay on this screen for the next page
       if (pick === "web") {
@@ -106,6 +106,12 @@ export function renderAdd(view, params, state) {
       }
       editRecipe(view, draft.recipe, draft);
     } catch (e) {
+      if (e.data?.kept_later) { // read while the phone was away: it waits under Read later
+        photos = [];
+        draw();
+        toast(e.message);
+        return;
+      }
       const cut = (e.status === 0 && navigator.onLine !== false) || ([502, 504, 524].includes(e.status) && !e.data?.error); // from the tunnel, not RecipeBank (524: its ~100 s limit)
       if (cut && path === "/api/import/photo") {
         // The connection was cut (screen off, weak signal, or a slow read through the tunnel); the server keeps reading.

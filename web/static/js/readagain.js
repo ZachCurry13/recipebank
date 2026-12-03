@@ -1,7 +1,7 @@
 // "Read the card again": the saved card photos, turned the right way up if
 // needed, read once more. The new lines are shown beside the old ones, and
 // nothing changes until someone chooses the new reading.
-import { post, put } from "./api.js";
+import { post, postJob, put } from "./api.js";
 import { $, $$, esc, attempt, busy, sheet, toast } from "./ui.js";
 import { rotatePhoto } from "./photo.js";
 import { cardBox } from "./cardcheck.js";
@@ -75,7 +75,7 @@ export async function readAgain(r, done) {
   drawPhotos();
   const go = $("#ra-go", d);
   go.onclick = () => attempt(() => busy(go, "Reading… (this can take a minute)", async () => {
-    const res = await post("/api/import/photo/again", { images: photos, area: r.area });
+    const res = await postJob("/api/import/photo/again", { images: photos, area: r.area });
     show(res.recipe, res.card_check);
   }));
 

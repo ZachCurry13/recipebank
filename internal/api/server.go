@@ -42,6 +42,7 @@ type Server struct {
 	AITools     *aitools.Service                      // model updates and the speed test
 	SendMail    func(mail.Config, mail.Message) error // tests catch emails here; nil = mail.Send
 	mails       mailLimiter
+	jobs        jobList   // long AI reads in the background (jobs.go)
 	shareOnce   sync.Once // the shared-recipe page's template, parsed once
 	shareTmpl   *template.Template
 	timers      push.Timers // cook-mode timers that buzz the phone
