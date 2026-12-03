@@ -8,7 +8,9 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
+	"github.com/zachcurry13/recipebank/internal/auth"
 	"github.com/zachcurry13/recipebank/internal/llm"
 	"github.com/zachcurry13/recipebank/internal/recipe"
 	"github.com/zachcurry13/recipebank/internal/safety"
@@ -147,7 +149,18 @@ func (s *Server) importPhotos(w http.ResponseWriter, r *http.Request, keep bool)
 		}
 		names = append(names, name)
 	}
-	rc, x, err := s.readPhotosExtras(r.Context(), originals)
+	ctx := r.Context()
+	if keep {
+		// The server reads on its own: a phone that locks or loses signal halfway doesn't stop it.
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(context.WithoutCancel(ctx), 10*time.Minute)
+		defer cancel()
+	}
+	rc, x, err := s.readPhotosExtras(ctx, originals)
+	if keep && r.Context().Err() != nil { // the phone is gone: the reading waits under Read later
+		s.keepReading(auth.UserFrom(r), body.Area, names, rc, err)
+		return
+	}
 	if err != nil {
 		importFailed(w, err, names)
 		return
@@ -157,9 +170,12 @@ func (s *Server) importPhotos(w http.ResponseWriter, r *http.Request, keep bool)
 		rc.NeedsReview = true
 	}
 	if keep { // a re-read of a saved card has nothing to offer
+		if body.Area == recipe.AreaHome {
+			rc.Area = recipe.AreaHome
+		}
 		rc.Clean()
 		extra := map[string]any{}
-		if u := s.printedAddress(r.Context(), rc, x.URL); u != "" {
+		if u := s.printedAddress(ctx, rc, x.URL); u != "" {
 			extra["web_url"] = u
 		} else if x.Of > len(originals) {
 			extra["pages_missing"] = map[string]int{"have": len(originals), "of": x.Of}

@@ -263,3 +263,29 @@ func parseTime(s string) time.Time {
 	t, _ := time.Parse(time.RFC3339, s)
 	return t
 }
+
+// keepReading saves a photo reading whose phone went away (locked, switched apps, lost signal) on the
+// Read later list: as "ready to check" when it was read, or in line to be read again when it wasn't.
+func (s *Server) keepReading(u *store.User, area string, photos []string, rc recipe.Recipe, readErr error) {
+	if u == nil || len(photos) == 0 {
+		return
+	}
+	l := store.Later{Kind: "photo", Area: recipe.AreaKitchen, Photos: photos, UserID: u.ID, AddedBy: u.Username}
+	if area == recipe.AreaHome {
+		l.Area = recipe.AreaHome
+	}
+	id, err := s.Store.AddLater(l, time.Now().Add(laterWait(0)), laterKeep)
+	if err != nil || readErr != nil {
+		s.wakeLater()
+		return
+	}
+	rc.SourceKind, rc.SourcePhotos, rc.Area = "photo", photos, l.Area
+	if len(safety.CrossCheck(&rc)) > 0 {
+		rc.NeedsReview = true
+	}
+	rc.Clean()
+	draft, _ := json.Marshal(rc)
+	_ = s.Store.LaterRead(id, rc.Title, string(draft))
+	s.Push.Notify("ready", u.ID, push.Message{Title: "📥 Ready to check",
+		Body: rc.Title + " was read. Check it and save it.", URL: "/#/add", Tag: "ready"})
+}

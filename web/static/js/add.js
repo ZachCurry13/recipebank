@@ -1,7 +1,7 @@
 // Add a recipe: from a link, photos of a card or page, pasted text, or typed in.
 // Every import comes back as an unsaved draft, checked for everyone.
 import { post } from "./api.js";
-import { $, $$, esc, attempt, busy, featureOn } from "./ui.js";
+import { $, $$, esc, attempt, busy, featureOn, toast } from "./ui.js";
 import { shrinkPhoto, rotatePhoto } from "./photo.js";
 import { editRecipe } from "./editor.js";
 import { renderDish } from "./dish.js";
@@ -106,6 +106,13 @@ export function renderAdd(view, params, state) {
       }
       editRecipe(view, draft.recipe, draft);
     } catch (e) {
+      if (e.status === 0 && path === "/api/import/photo" && navigator.onLine !== false) {
+        // The phone dropped the connection (screen off, weak signal); the server keeps reading on its own.
+        photos = [];
+        draw();
+        toast("Your phone lost the connection. If the photo reached the server, it keeps reading and the recipe shows up under Read later on this page. If nothing shows up in a few minutes, try again.");
+        return;
+      }
       if (!e.data?.later) throw e;
       // No AI can read it right now: offer to keep it and read it later.
       const kind = body.text === undefined ? "photo" : "text";
