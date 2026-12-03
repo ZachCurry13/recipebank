@@ -44,7 +44,7 @@ export async function renderTonight(view, params, state) {
         ${m.for?.length ? `<p class="mt-1 text-sm text-slate-300">Make extra: leftovers are planned for ${esc(m.for.map(mealName).join(", "))}.</p>` : ""}</div>
       ${m.full.length ? verdictList(m.full, []) : ""}
       ${m.recipe && !m.from ? `<div class="flex flex-wrap gap-2">
-        <button data-cook="${i}" class="btn-primary">▶ Start cooking</button>
+        <button data-cook="${i}" class="${m.meal === "dinner" || data.meals.length === 1 ? "btn-primary" : "btn-secondary"}">▶ Start cooking</button>
         <a href="#/recipe/${m.recipe.id}" class="btn-secondary">Open recipe</a>
         ${shop ? `<button data-shop="${i}" class="btn-ghost">🛒 Add to shopping list</button>` : ""}</div>` : ""}
     </div>`).join("")}

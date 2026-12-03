@@ -24,16 +24,20 @@ export async function renderWhatsNew(view, params, state) {
     banner = `<p class="mb-4 text-sm text-amber-300">Couldn't reach GitHub to look for a newer version. Showing the notes that came with this one.</p>`;
   }
 
-  const upcoming = newer.map((r) => section(`${r.tag.replace(/^v/, "")} (new)`, r.notes, r.published_at, r.url)).join("");
+  const upcoming = newer.map((r) => section(`${r.tag.replace(/^v/, "")} (new)`, r.notes, r.published_at, r.url));
   const seen = new Set(newer.map((r) => r.tag.replace(/^v/, "")));
   const bundled = changelogSections(data.changelog).filter((s) => !seen.has(s.version))
-    .map((s) => section(`${s.version}${sameVersion(s.version, st.current) ? " (this version)" : ""}`, s.body)).join("");
+    .map((s) => section(`${s.version}${sameVersion(s.version, st.current) ? " (this version)" : ""}`, s.body));
+  // The newest few in full; older notes fold away (docs/DESIGN.md, rule 3).
+  const all = [...upcoming, ...bundled], first = all.slice(0, 3), older = all.slice(3);
 
   view.innerHTML = `
     <h1 class="mb-1 text-2xl font-bold">🆕 What's new</h1>
     <p class="mb-4 text-sm text-slate-400">You're using RecipeBank <b>${esc(st.current)}</b>.</p>
     ${banner}
-    <div class="space-y-4">${upcoming}${bundled}</div>`;
+    <div class="space-y-4">${first.join("")}
+      ${older.length ? `<details class="card"><summary class="cursor-pointer font-semibold">Older versions (${older.length})</summary>
+        <div class="mt-4 space-y-4">${older.join("")}</div></details>` : ""}</div>`;
 }
 
 const sameVersion = (a, b) => String(b || "").replace(/^v/, "").split("-")[0] === a;

@@ -25,7 +25,7 @@ export async function renderLibrary(view, area, params, state) {
         <h1 class="text-2xl font-bold">🍲 Recipes</h1>
         <p class="text-sm text-slate-400">${blurb}</p>
       </div>
-      ${canManage(state.user) ? `<a href="#/add?area=${area}" class="btn-primary">➕ Add a recipe</a>` : ""}
+      ${canManage(state.user) ? `<a href="#/add?area=${area}" class="btn-secondary">➕ Add</a>` : ""}
     </div>
     ${featureOn(state, "home") ? areaTabs([["#/kitchen", "🍲 Kitchen", "kitchen"], ["#/home", "🧴 Home & Care", "home"]], area) : ""}
     <div id="seasons" class="mb-3 flex flex-wrap gap-2"></div>

@@ -38,7 +38,7 @@ export async function renderBooks(view, params, state) {
       ${todo.length ? `<ul class="divide-y divide-slate-800">${todo.map((c) => `<li class="flex flex-wrap items-center gap-2 py-2">
           <span class="min-w-0 flex-1 basis-40"><span class="block break-words">${esc(c.title)}</span>
             ${c.note ? `<span class="block break-words text-xs text-slate-400">${esc(c.note)}</span>` : ""}</span>
-          ${manage ? `<button data-photo="${c.id}" class="btn-primary min-h-0 px-3 py-1.5 text-sm">📷 Photograph it</button>
+          ${manage ? `<button data-photo="${c.id}" class="btn-secondary min-h-0 px-3 py-1.5 text-sm">📷 Photograph it</button>
             <button data-done="${c.id}" class="btn-ghost min-h-0 px-2 py-1.5 text-sm" title="Done without saving a recipe">✓</button>
             <button data-drop="${c.id}" class="btn-ghost min-h-0 px-2 py-1.5 text-sm text-slate-500" aria-label="Remove">✕</button>` : ""}</li>`).join("")}</ul>`
         : `<p class="text-sm text-slate-500">Nothing waiting.</p>`}
