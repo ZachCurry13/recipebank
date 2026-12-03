@@ -1,0 +1,21 @@
+/* Warm: a light "kitchen card" look, cream paper and a terracotta button. It builds on light.css
+   (the page has both the light and warm classes), so only what differs is here. See README.md. */
+html.light.warm {
+  --slate-50: 28 20 12;
+  --slate-100: 43 33 24;
+  --slate-200: 61 48 36;
+  --slate-300: 87 72 57;
+  --slate-400: 122 106 88;
+  --slate-500: 150 134 115;
+  --slate-600: 181 166 146;
+  --slate-700: 220 207 189;
+  --slate-800: 241 233 221;
+  --slate-900: 255 255 255;
+  --slate-950: 250 246 240;
+
+  /* Jobs (see README) */
+  --rb-button: 194 65 12;
+  --rb-on-button: 255 255 255;
+  --rb-font-head: Georgia, "Times New Roman", serif;
+  --rb-meta: #faf6f0;
+}

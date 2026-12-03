@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.0] - 2026-12-02
+
+A calmer recipe page, and a new Warm theme.
+
+### 🎨 Look
+- **The recipe page is calmer.** Who can eat it comes first, then one big **Start cooking** button, with **Add to list** and **⋯ More** beside it. Print, share, email, edit, collections and delete are under More. Choosing who's eating folds away (tap "Who's eating … change"), and the star rating moved to the bottom.
+- **New Warm theme** (Me → Theme): light cream paper, a terracotta main button and a serif heading.
+- **Themes live in one folder** (`web/static/themes/`, one file per theme, with a README saying what each color does). Changing a color no longer needs a rebuild of the CSS.
+- A short design guide (`docs/DESIGN.md`) sets the rules the other pages will follow.
+
 ## [0.9.10] - 2026-12-02
 
 Reading a photo no longer depends on the phone staying connected.

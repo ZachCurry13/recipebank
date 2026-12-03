@@ -82,7 +82,7 @@ func (s *Server) serveIndex(w http.ResponseWriter, r *http.Request) {
 		}
 		prefix := "/v/" + s.buildID()
 		for _, attr := range []string{`href="`, `src="`} {
-			for _, dir := range []string{"/css/", "/js/", "/vendor/"} {
+			for _, dir := range []string{"/css/", "/js/", "/themes/", "/vendor/"} {
 				raw = bytes.ReplaceAll(raw, []byte(attr+dir), []byte(attr+prefix+dir))
 			}
 		}

@@ -1,0 +1,92 @@
+/* Light: on when someone picks Light, or their device is in light mode. Gray steps are
+   turned around (slate-900 is white here), and accent colors used for text are darker. */
+html.light {
+  color-scheme: light;
+
+  --slate-50:2 6 23;
+  --slate-100:15 23 42;
+  --slate-200:30 41 59;
+  --slate-300:51 65 85;
+  --slate-400:71 85 105;
+  --slate-600:148 163 184;
+  --slate-700:203 213 225;
+  --slate-800:226 232 240;
+  --slate-900:255 255 255;
+  --slate-950:241 245 249;
+
+  --indigo-50:30 27 75;
+  --indigo-100:49 46 129;
+  --indigo-200:55 48 163;
+  --indigo-300:67 56 202;
+  --indigo-400:79 70 229;
+  --indigo-800:199 210 254;
+  --indigo-900:224 231 255;
+  --indigo-950:238 242 255;
+
+  --sky-50:8 47 73;
+  --sky-100:12 74 110;
+  --sky-200:7 89 133;
+  --sky-300:3 105 161;
+  --sky-400:2 132 199;
+  --sky-800:186 230 253;
+  --sky-900:224 242 254;
+  --sky-950:240 249 255;
+
+  --emerald-50:2 44 34;
+  --emerald-100:6 78 59;
+  --emerald-200:6 95 70;
+  --emerald-300:4 120 87;
+  --emerald-400:5 150 105;
+  --emerald-800:167 243 208;
+  --emerald-900:209 250 229;
+  --emerald-950:236 253 245;
+
+  --amber-50:69 26 3;
+  --amber-100:120 53 15;
+  --amber-200:146 64 14;
+  --amber-300:180 83 9;
+  --amber-400:217 119 6;
+  --amber-800:253 230 138;
+  --amber-900:254 243 199;
+  --amber-950:255 251 235;
+
+  --rose-50:76 5 25;
+  --rose-100:136 19 55;
+  --rose-200:159 18 57;
+  --rose-300:190 18 60;
+  --rose-400:225 29 72;
+  --rose-800:254 205 211;
+  --rose-900:255 228 230;
+  --rose-950:255 241 242;
+
+  --orange-50:67 20 7;
+  --orange-100:124 45 18;
+  --orange-200:154 52 18;
+  --orange-300:194 65 12;
+  --orange-400:234 88 12;
+  --orange-800:254 215 170;
+  --orange-900:255 237 213;
+  --orange-950:255 247 237;
+
+  --teal-50:4 47 46;
+  --teal-100:19 78 74;
+  --teal-200:17 94 89;
+  --teal-300:15 118 110;
+  --teal-400:13 148 136;
+  --teal-800:153 246 228;
+  --teal-900:204 251 241;
+  --teal-950:240 253 250;
+
+  --violet-50:46 16 101;
+  --violet-100:76 29 149;
+  --violet-200:91 33 182;
+  --violet-300:109 40 217;
+  --violet-400:124 58 237;
+  --violet-800:221 214 254;
+  --violet-900:237 233 254;
+  --violet-950:245 243 255;
+
+  /* Jobs (see README) */
+  --rb-button: 4 120 87;
+  --rb-meta: #f1f5f9;
+}

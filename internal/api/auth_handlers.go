@@ -62,8 +62,8 @@ func (s *Server) handlePrefs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if (body.Units != "" && body.Units != "us" && body.Units != "metric") ||
-		(body.Theme != "" && body.Theme != "dark" && body.Theme != "light") {
-		writeErr(w, http.StatusBadRequest, "units must be us or metric; theme dark or light")
+		(body.Theme != "" && body.Theme != "dark" && body.Theme != "light" && body.Theme != "warm") {
+		writeErr(w, http.StatusBadRequest, "units must be us or metric; theme dark, light or warm")
 		return
 	}
 	u := auth.UserFrom(r)
