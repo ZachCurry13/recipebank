@@ -24,7 +24,7 @@ export function renderProfile(view, params, state) {
         <label class="block"><span class="label">Units</span><select name="units" class="input">
           ${opt("", u.units, `The house setting (${house})`)}${opt("us", u.units, "US (cups, °F)")}${opt("metric", u.units, "Metric (grams, ml, °C)")}</select></label>
         <label class="block"><span class="label">Theme</span><select name="theme" class="input">
-          ${opt("", u.theme, "Match this device")}${opt("dark", u.theme, "Dark")}${opt("light", u.theme, "Light")}</select></label>
+          ${opt("", u.theme, "Match this device")}${opt("dark", u.theme, "Dark")}${opt("light", u.theme, "Light")}${opt("warm", u.theme, "Warm (light, kitchen card)")}</select></label>
         <button class="btn-primary">Save</button>
       </form>
       <form id="pw" class="card space-y-3">

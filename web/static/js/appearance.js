@@ -17,11 +17,13 @@ function read() {
 
 function paint() {
   const root = document.documentElement;
-  const light = current.theme === "light" || (!current.theme && !darkDevice.matches);
+  const warm = current.theme === "warm";
+  const light = warm || current.theme === "light" || (!current.theme && !darkDevice.matches);
   root.classList.toggle("light", light);
+  root.classList.toggle("warm", warm);
   root.classList.toggle("font-dyslexic", current.font === "dyslexic");
   root.classList.toggle("reduce-motion", current.motion === "reduce");
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#f1f5f9" : "#0f172a");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(root).getPropertyValue("--rb-meta").trim() || "#0f172a");
 }
 
 // applyAppearance uses the signed-in person's choices (or the device's last ones).

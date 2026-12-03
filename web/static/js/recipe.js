@@ -60,19 +60,20 @@ export async function renderRecipe(view, params, state) {
               ${r.cuisine ? `<span class="chip-cat">${esc(r.cuisine)}</span>` : ""}
               ${r.protein ? `<span class="chip-cat">${esc(cap(r.protein))}</span>` : ""}
             </div>
-            <div class="mt-2 flex items-center gap-1" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) =>
-              `<button data-star="${n}" class="px-0.5 text-2xl ${n <= r.rating ? "text-amber-300" : "text-slate-600"}" title="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</div>
           </div>
           <div class="card space-y-3">
-            <h2 class="font-semibold">${home ? "Who's using it?" : "Who's eating?"}</h2>
-            <div class="flex flex-wrap gap-2">${people.map((p) =>
-              `<button class="pick ${view_.who.includes(p.id) ? "on" : ""}" data-who="${p.id}">${esc(p.name)}</button>`).join("")}</div>
             ${verdictList(data.verdicts, r.ingredients)}
+            <details ${view_.pickOpen ? "open" : ""} id="who"><summary class="cursor-pointer text-sm text-slate-400">${home ? "Who's using it" : "Who's eating"}: ${view_.who.length} of ${people.filter((p) => !p.is_guest).length} · change</summary>
+              <div class="mt-2 flex flex-wrap gap-2">${people.map((p) =>
+                `<button class="pick ${view_.who.includes(p.id) ? "on" : ""}" data-who="${p.id}">${esc(p.name)}</button>`).join("")}</div></details>
           </div>
           ${data.hazards.length ? `<div class="space-y-2"><h2 class="font-semibold">Before you make it</h2>${data.hazards.map((h) =>
             `<div class="${HAZARD_BOX[h.level]}">${HAZARD_ICON[h.level]} ${esc(h.text)}</div>`).join("")}</div>` : ""}
-          <div class="flex flex-wrap gap-2">
-            ${r.steps.length ? `<button id="cook" class="btn-primary">▶ ${home ? "Step by step" : "Start cooking"}</button>` : ""}
+          <div class="grid grid-cols-2 gap-2">
+            ${r.steps.length ? `<button id="cook" class="btn-primary col-span-2 py-3 text-base">▶ ${home ? "Step by step" : "Start cooking"}</button>` : ""}
+            ${r.ingredients.length && on("shopping") ? `<button id="shop" class="btn-secondary">🛒 Add to list</button>` : ""}
+            <details class="more-menu relative"><summary class="btn-secondary w-full cursor-pointer list-none">⋯ More</summary>
+            <div class="absolute right-0 z-20 mt-2 grid w-60 gap-1 rounded-xl bg-slate-900 p-2 shadow-xl ring-1 ring-slate-700">
             ${home ? "" : `<button id="cooked" class="btn-secondary">🍳 We cooked it</button>`}
             <button id="print" class="btn-secondary">🖨 Print</button>
             ${manage && on("share") ? `<button id="share-link" class="btn-secondary">🔗 Share link</button>` : ""}
@@ -81,13 +82,13 @@ export async function renderRecipe(view, params, state) {
               <button id="version" class="btn-secondary" title="A copy to change, keeping this one">⎘ Make our version</button>
               <button id="tocol" class="btn-secondary">📚 Add to a collection</button>
               <button id="delete" class="btn-ghost text-rose-300">🗑 Delete</button>` : ""}
+            </div></details>
           </div>
         </div>
         <div class="min-w-0 space-y-4">
           <div class="card">
             <div class="mb-3 flex flex-wrap items-center gap-2">
               <h2 class="mr-auto font-semibold">Ingredients</h2>
-              ${r.ingredients.length && on("shopping") ? `<button id="shop" class="btn-primary min-h-0 px-3 py-1.5 text-sm">🛒 Add to list</button>` : ""}
               ${scaler(r, view_)}
               <div class="flex rounded-lg ring-1 ring-slate-700" role="group" aria-label="Units">
                 ${["us", "metric"].map((s) => `<button data-sys="${s}" class="px-3 py-1.5 text-sm ${view_.system === s ? "rounded-lg bg-slate-700 text-white" : "text-slate-400"}">${s === "us" ? "US" : "Metric"}</button>`).join("")}
@@ -106,6 +107,8 @@ export async function renderRecipe(view, params, state) {
           ${home || !r.ingredients.length || !on("nutrition") ? "" : nutritionCard()}
           ${r.notes ? `<div class="card"><h2 class="mb-1 font-semibold">Our notes</h2><p class="whitespace-pre-line text-sm text-slate-300">${esc(r.notes)}</p></div>` : ""}
           ${r.storage ? `<div class="card"><h2 class="mb-1 font-semibold">Storage</h2><p class="whitespace-pre-line text-sm text-slate-300">${esc(r.storage)}</p></div>` : ""}
+          <div class="flex items-center gap-1" aria-label="Rating"><span class="mr-1 text-sm text-slate-400">Rating</span>${[1, 2, 3, 4, 5].map((n) =>
+            `<button data-star="${n}" class="px-0.5 text-2xl ${n <= r.rating ? "text-amber-300" : "text-slate-600"}" title="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</div>
           ${source(r, manage)}
         </div>
       </div>`;
@@ -116,10 +119,12 @@ export async function renderRecipe(view, params, state) {
     $$("[data-who]", view).forEach((b) => (b.onclick = () => {
       const id = Number(b.dataset.who);
       view_.who = view_.who.includes(id) ? view_.who.filter((x) => x !== id) : [...view_.who, id];
+      view_.pickOpen = true;
       attempt(load);
     }));
     $$("[data-sys]", view).forEach((b) => (b.onclick = () => { view_.system = b.dataset.sys; draw(); }));
     $("#print", view).onclick = () => window.print();
+    $$(".more-menu button, .more-menu a", view).forEach((b) => b.addEventListener("click", () => { b.closest("details").open = false; }));
     const shareBtn = $("#share-link", view);
     if (shareBtn) shareBtn.onclick = () => attempt(() => shareSheet(r));
     const mail = $("#mail", view);

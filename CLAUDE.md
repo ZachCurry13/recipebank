@@ -38,6 +38,8 @@ dislikes and heat; Home & Care recipes (cleaners, toothpaste, mouthwash) get saf
 - SQLite has one connection: never query inside a rows loop or call the store inside a transaction.
 - Outside pages are fetched with the honest RecipeBank user agent; sites that block apps get "Paste text".
 - Phones first: check touched pages at 360×760 with long names (`scrollWidth` = 360).
+- Look and layout: colors and fonts only in `web/static/themes/` (README lists what each name colors); page layout follows
+  `docs/DESIGN.md`. Mock up look changes for the user before building them.
 - Keep files under ~300 lines; new web files go in the service-worker cache name bump (`web/static/sw.js`).
 
 ## AI features
