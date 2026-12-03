@@ -1,12 +1,13 @@
 // Me: units, theme, a simpler view, password, sign out.
 import { put } from "./api.js";
-import { $, esc, attempt } from "./ui.js";
+import { $, esc, attempt, featureOn } from "./ui.js";
 import { applyAppearance } from "./appearance.js";
 import { signOut } from "./app.js";
 import { renderPushCard } from "./push.js";
 import { welcome } from "./firstrun.js";
 import { renderSimpler } from "./simpler.js";
 import { renderCalendar } from "./calendarlink.js";
+import { section, wireSections } from "./sections.js";
 
 export function renderProfile(view, params, state) {
   const u = state.user;
@@ -18,30 +19,32 @@ export function renderProfile(view, params, state) {
       <span class="min-w-0 flex-1"><span class="block font-semibold">Family</span>
         <span class="block text-sm text-slate-400">Everyone who eats here: their allergies, diets and dislikes, and the pets.</span></span>
       <span class="text-xl text-slate-400" aria-hidden="true">›</span></a>
-    <div class="grid gap-4 lg:grid-cols-2">
+    <div class="space-y-2">
+    ${section("look", "🎨", "Look", "Theme and units", `
       <form id="prefs" class="card space-y-3">
-        <h2 class="font-semibold">How recipes look</h2>
         <label class="block"><span class="label">Units</span><select name="units" class="input">
           ${opt("", u.units, `The house setting (${house})`)}${opt("us", u.units, "US (cups, °F)")}${opt("metric", u.units, "Metric (grams, ml, °C)")}</select></label>
         <label class="block"><span class="label">Theme</span><select name="theme" class="input">
           ${opt("", u.theme, "Match this device")}${opt("dark", u.theme, "Dark")}${opt("light", u.theme, "Light")}${opt("warm", u.theme, "Warm (light, kitchen card)")}</select></label>
         <button class="btn-primary">Save</button>
-      </form>
+      </form>`)}
+    ${section("push", "🔔", "Phone notifications", "Timers, new recipes, reminders", `<div id="push-card" class="card space-y-3"></div>`)}
+    ${section("simpler", "🌿", "Keep it simple", "Hide pages you don't use", `<div id="simpler"></div>`)}
+    ${featureOn(state, "plan") ? section("calendar", "📅", "Calendar link", "The meal plan in your phone's calendar", `<div id="calendar"></div>`) : `<div id="calendar" hidden></div>`}
+    ${section("password", "🔑", "Password", "", `
       <form id="pw" class="card space-y-3">
-        <h2 class="font-semibold">Change password</h2>
         <input name="current" type="password" autocomplete="current-password" required placeholder="Current password" class="input">
         <input name="next" type="password" autocomplete="new-password" required minlength="8" placeholder="New password (at least 8 characters)" class="input">
         <button class="btn-primary">Change password</button>
-      </form>
-    </div>
-    <div id="simpler" class="mt-4"></div>
-    <div id="calendar" class="mt-4"></div>
-    <div id="push-card" class="card mt-4 space-y-3"></div>
-    <div class="card mt-4 space-y-3"><h2 class="text-lg font-semibold">❓ Help</h2>
+      </form>`)}
+    ${section("help", "❓", "Help", "The welcome tour and what's new", `
+    <div class="card space-y-3">
       <div class="flex flex-wrap gap-2"><button type="button" id="welcome" class="btn-secondary">👋 The welcome tour</button>
         <a href="#/whatsnew" class="btn-secondary">🆕 What's new</a>
-        ${u.role === "admin" ? `<button type="button" id="setup-guide" class="btn-secondary">🧭 Getting started</button>` : ""}</div></div>
-    <button id="out" class="btn-secondary mt-4">Sign out</button>`;
+        ${u.role === "admin" ? `<button type="button" id="setup-guide" class="btn-secondary">🧭 Getting started</button>` : ""}</div></div>`)}
+    </div>
+    <button id="out" class="btn-ghost mt-4">Sign out</button>`;
+  wireSections(view, "me");
   renderSimpler($("#simpler", view), state);
   renderCalendar($("#calendar", view), state).catch(() => {});
   renderPushCard($("#push-card", view), u).catch(() => {});

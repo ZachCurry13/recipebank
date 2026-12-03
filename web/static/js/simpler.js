@@ -15,7 +15,7 @@ export function renderSimpler(box, state) {
   // rows: the pages in this person's order, each shown or not.
   const rows = menuOrder(u).filter(usable).map(([r, label, ico]) => ({ r, label, ico, on: ALWAYS.includes(r) || !hidden.includes(r) }));
   box.innerHTML = `<form class="card space-y-4">
-    <div><h2 class="font-semibold">🌿 Keep it simple</h2>
+    <div>
       <p class="text-sm text-slate-400">Show less of RecipeBank, in your own order, just for you. Nothing changes for anyone else,
         and nothing is deleted.</p></div>
     ${featureOn(state, "plan") ? `<fieldset class="space-y-2"><legend class="label">Meals my plan shows</legend>
