@@ -20,7 +20,7 @@ export async function renderPlan(view, params, state) {
 
   const mealRow = (d, meal) => {
     const items = d.meals.filter((m) => m.meal === meal);
-    if (!items.length && meal === "snack" && !snacksChosen) return "";
+    if (!items.length) return "";
     return `<div class="flex flex-wrap items-start gap-2 py-2">
       <span class="w-20 shrink-0 pt-1 text-xs font-semibold uppercase tracking-wide text-slate-400">${MEAL_NAMES[meal]}</span>
       <div class="min-w-0 flex-1 basis-48 space-y-2">
@@ -35,33 +35,37 @@ export async function renderPlan(view, params, state) {
           </div>
           ${manage ? `<button data-rm="${m.id}" class="btn-ghost min-h-0 px-2 py-1 text-slate-500" aria-label="Remove">✕</button>` : ""}
         </div>`).join("")}
-        ${manage ? `<button data-add="${d.date}|${meal}" class="text-sm text-emerald-300 hover:underline">+ ${items.length ? "Add another" : "Add"}</button>` : ""}
-        ${!items.length && !manage ? `<span class="text-sm text-slate-500">Nothing planned</span>` : ""}
       </div></div>`;
   };
+  // One row of small "+ Dinner" buttons for the day, in place of an empty row per meal.
+  const addRow = (d) => manage ? `<div class="flex flex-wrap gap-1.5 pt-2">${meals.filter((m) => m !== "snack" || snacksChosen || d.meals.some((x) => x.meal === m))
+    .map((m) => `<button data-add="${d.date}|${m}" class="pick min-h-0 py-1 text-xs">+ ${MEAL_NAMES[m]}</button>`).join("")}</div>`
+    : d.meals.length ? "" : `<p class="pt-1 text-sm text-slate-500">Nothing planned</p>`;
 
   view.innerHTML = `
     <div class="mb-4 flex flex-wrap items-end gap-3">
       <div class="min-w-0 basis-full sm:basis-auto sm:flex-1"><h1 class="text-2xl font-bold">📅 Meal plan</h1>
         ${data.cost?.priced && featureOn(state, "budget") ? `<p class="text-sm text-slate-400">These recipes: about ${money(data.cost.total, state.info?.currency)} from the pantry's prices
           (${data.cost.priced} of ${data.cost.lines} ingredients priced).</p>` : ""}
-        <p class="text-sm text-slate-400">Plan the week; every meal is checked for who's eating that day.</p></div>
-      ${manage ? `<button id="week" class="btn-primary">✨ Plan my week</button>
-        ${featureOn(state, "shopping") ? `<button id="shop" class="btn-secondary">🛒 Add this week to the shopping list</button>` : ""}` : ""}
+        </div>
     </div>
-    <div class="mb-4 flex flex-wrap items-center gap-2">
-      <a href="#/plan?from=${shift(-7)}" class="btn-secondary">‹ Earlier</a>
-      ${start !== today ? `<a href="#/plan" class="btn-ghost">This week</a>` : ""}
-      <a href="#/plan?from=${shift(7)}" class="btn-secondary">Later ›</a>
+    ${manage ? `<div class="mb-3 grid grid-cols-2 gap-2">
+      <button id="week" class="btn-primary ${featureOn(state, "shopping") ? "" : "col-span-2"}">✨ Plan my week</button>
+      ${featureOn(state, "shopping") ? `<button id="shop" class="btn-secondary">🛒 Shop for it</button>` : ""}</div>` : ""}
+    <div class="mb-4 flex items-center gap-2">
+      <a href="#/plan?from=${shift(-7)}" class="btn-ghost px-3" aria-label="Earlier week">‹</a>
+      <span class="flex-1 text-center text-sm text-slate-300">${start === today ? "This week" : `From ${esc(dayLabel(start))}`}
+        ${start !== today ? ` · <a href="#/plan" class="underline">back to today</a>` : ""}</span>
+      <a href="#/plan?from=${shift(7)}" class="btn-ghost px-3" aria-label="Later week">›</a>
     </div>
     <div class="grid gap-3 lg:grid-cols-2">${data.days.map((d) => `
       <div class="card min-w-0 ${d.date === today ? "ring-emerald-700" : ""}">
         <div class="flex flex-wrap items-center gap-2">
           <h2 class="mr-auto font-semibold">${esc(dayLabel(d.date))}${d.date === today ? ` <span class="chip-ok">Today</span>` : ""}</h2>
-          ${manage ? `<button data-who="${d.date}" class="text-xs text-slate-400 hover:underline">✎ Who's eating</button>` : ""}
         </div>
-        <p class="text-xs text-slate-400">Eating: ${d.who.length ? esc(d.who.map((id) => name[id]).filter(Boolean).join(", ")) : "nobody picked"}${d.who_set ? "" : " (everyone)"}</p>
+        <${manage ? `button data-who="${d.date}"` : "p"} class="text-left text-xs text-slate-400">👥 ${d.who_set ? (d.who.length ? esc(d.who.map((id) => name[id]).filter(Boolean).join(", ")) : "nobody") : "Everyone"}${manage ? " · change" : ""}</${manage ? "button" : "p"}>
         <div class="divide-y divide-slate-800">${meals.map((m) => mealRow(d, m)).join("")}</div>
+        ${addRow(d)}
       </div>`).join("")}</div>`;
 
   $$("[data-add]", view).forEach((b) => (b.onclick = () => {
