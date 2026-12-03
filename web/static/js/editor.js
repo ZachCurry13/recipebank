@@ -73,7 +73,9 @@ export function editRecipe(view, r, preview, cardCheck) {
           ${field("cook_min", "Cook (min)", r.cook_min || "", 'type="number" min="0" inputmode="numeric"')}
           ${field("total_min", "Total (min)", r.total_min || "", 'type="number" min="0" inputmode="numeric"')}
         </div>
-        ${field("yield_text", "Makes (optional)", r.yield_text, 'placeholder="2 dozen cookies, one 16 oz bottle"')}
+        <details class="space-y-3" ${r.yield_text || r.course || r.cuisine || r.protein || r.difficulty ? "open" : ""}>
+          <summary class="cursor-pointer text-sm font-semibold text-slate-300">More details (makes, course, cuisine, heat)</summary>
+        <div class="mt-3">${field("yield_text", "Makes (optional)", r.yield_text, 'placeholder="2 dozen cookies, one 16 oz bottle"')}</div>
         <div class="grid grid-cols-2 gap-3">
           ${field("course", "Course or kind", r.course, 'list="courses"')}
           <label class="block"><span class="label">How hard</span><select name="difficulty" class="input">
@@ -86,6 +88,7 @@ export function editRecipe(view, r, preview, cardCheck) {
             <option value="-1">Work it out</option>${[0, 1, 2, 3, 4, 5].map((h) =>
               `<option value="${h}" ${r.heat === h ? "selected" : ""}>${h ? "🌶️".repeat(h) : "No heat"}</option>`).join("")}</select></label>
         </div>
+        </details>
       </div>
       <div class="space-y-4">
         <label class="block"><span class="label">Ingredients (one per line)</span>
