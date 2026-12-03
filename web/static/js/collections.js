@@ -64,9 +64,14 @@ export async function renderCollection(view, params, state) {
     <div class="mb-4 mt-2 flex flex-wrap items-end gap-3">
       <div class="min-w-0 basis-full sm:basis-auto sm:flex-1"><h1 class="break-words text-2xl font-bold">${esc(c.icon)} ${esc(c.name)}</h1>
         ${c.description ? `<p class="text-sm text-slate-400">${esc(c.description)}</p>` : ""}</div>
-      ${data.recipes.length && c.area === "kitchen" ? `<a href="#/cookbook?collection=${c.id}" class="btn-secondary">📖 Print as a cookbook</a>` : ""}
-      ${manage ? `<button id="suggest" class="btn-primary">✨ Suggest recipes</button>
-        <button id="edit" class="btn-secondary">✎ Edit</button><button id="rm" class="btn-ghost text-rose-300">🗑 Delete</button>` : ""}
+    </div>
+    <div class="mb-4 grid grid-cols-2 gap-2">
+      ${manage ? `<button id="suggest" class="btn-primary">✨ Suggest recipes</button>` : ""}
+      ${manage || (data.recipes.length && c.area === "kitchen") ? `<details class="more-menu relative"><summary class="btn-secondary w-full cursor-pointer list-none">⋯ More</summary>
+        <div class="absolute right-0 z-20 mt-2 grid w-60 gap-1 rounded-xl bg-slate-900 p-2 shadow-xl ring-1 ring-slate-700">
+        ${data.recipes.length && c.area === "kitchen" ? `<a href="#/cookbook?collection=${c.id}" class="btn-secondary">📖 Print as a cookbook</a>` : ""}
+        ${manage ? `<button id="edit" class="btn-secondary">✎ Edit</button><button id="rm" class="btn-ghost text-rose-300">🗑 Delete</button>` : ""}
+        </div></details>` : ""}
     </div>
     ${data.recipes.length ? cardGrid(data.recipes, c.area, manage) : `<div class="card text-center text-slate-400">Nothing here yet.
       ${manage ? "Use ✨ Suggest recipes, or add recipes from their page." : ""}</div>`}`;
