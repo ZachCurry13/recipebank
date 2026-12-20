@@ -4,9 +4,12 @@ Shared between the owner's two computers through git. **Read it at the start of 
 few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were agreed and built, are in
 `docs/HANDOFF-ARCHIVE.md`; what each version does is in `CHANGELOG.md`.
 
-## 1. Where things stand (2026-12-03)
+## 1. Where things stand (2026-12-19)
 
-- **Latest release: 0.10.0** (2026-12-03), the redesign, merged from `feature/themes` and pushed to `main`: themes in
+- **Latest release: 0.10.1** (2026-12-19): a second amount inside an ingredient name ("fresh or 1 tsp. dried parsley")
+  now scales with the recipe, and such lines no longer get a false strict-mode warning. Found by the owner on a phone;
+  not re-checked on a phone yet.
+- **0.10.0** (2026-12-03), the redesign, merged from `feature/themes` and pushed to `main`: themes in
   `web/static/themes/` (dark, light, new Warm), `docs/DESIGN.md` rules, and the busiest pages reworked (recipe, Admin,
   Me, Plan, Add, Edit, What's new, one main button per screen). Checked in a local browser at 360 px in all three
   themes; not on a phone. Not redesigned yet: events, cookbook printer, guest/TV pages, sign-in pages.
