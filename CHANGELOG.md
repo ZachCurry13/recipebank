@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.2] - 2026-12-20
+
+Metric view weighs more foods, and spoons too.
+
+### ⚖️ Amounts
+- **Sour cream, mayonnaise, yogurt, ricotta, cottage cheese, jam and molasses now show in grams** in the Metric view (¾ cup sour cream is 175 g). These use standard averages, so they are close, not exact; amounts you typed in grams stay as typed.
+- **Spoons are weighed too** for foods on that list (1 tbsp butter is 14 g). Spices and other foods not on the list stay in spoons.
+
 ## [0.10.1] - 2026-12-19
 
 Two fixes for ingredient lines that give a choice, like "1 tbsp fresh or 1 tsp. dried parsley".
