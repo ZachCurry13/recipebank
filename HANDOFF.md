@@ -4,9 +4,11 @@ Shared between the owner's two computers through git. **Read it at the start of 
 few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were agreed and built, are in
 `docs/HANDOFF-ARCHIVE.md`; what each version does is in `CHANGELOG.md`.
 
-## 1. Where things stand (2026-12-19)
+## 1. Where things stand (2026-12-20)
 
-- **Latest release: 0.10.1** (2026-12-19): a second amount inside an ingredient name ("fresh or 1 tsp. dried parsley")
+- **Latest release: 0.10.2** (2026-12-20): Metric view weighs sour cream, mayonnaise, yogurt and more, and
+  tablespoons/teaspoons of foods on that list (`web/static/js/cupweights.js`, standard averages). Not seen on a phone.
+- **0.10.1** (2026-12-19): a second amount inside an ingredient name ("fresh or 1 tsp. dried parsley")
   now scales with the recipe, and such lines no longer get a false strict-mode warning. Found by the owner on a phone;
   not re-checked on a phone yet.
 - **0.10.0** (2026-12-03), the redesign, merged from `feature/themes` and pushed to `main`: themes in
