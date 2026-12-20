@@ -26,7 +26,8 @@ const number = (q, unit) => (METRIC.has(unit) ? metricNumber(q) : usNumber(q));
 
 // parts is an ingredient as {amount, name, note}, scaled and in the unit system.
 export function parts(ing, factor, system) {
-  const [name, extra] = splitName((ing.food || ing.line || "").trim());
+  const [rawName, extra] = splitName((ing.food || ing.line || "").trim());
+  const name = scaleName(rawName, factor, system);
   const note = [extra, ing.note].filter(Boolean).map((n) => n.replace(/^\((.*)\)$/, "$1")).join(" · ");
   if (ing.qty === undefined || ing.qty === null) return { amount: "", name, note };
   // In metric, cups of flour, sugar or butter are weighed, as metric recipes do.
@@ -54,6 +55,16 @@ function parseNumber(s) {
     if (p.includes("/")) { const [a, b] = p.split("/").map(Number); if (b) total += a / b; } else total += Number(p.replace(",", ".")) || 0;
   }
   return total;
+}
+
+// scaleName: a second amount inside the name ("fresh or 1 tsp. dried parsley") scales with the first.
+function scaleName(name, factor, system) {
+  return name.replace(AMOUNT_RE, (whole, num, word) => {
+    const unit = UNIT_WORDS[word.toLowerCase()];
+    if (!unit) return whole;
+    const [q, u] = convert(parseNumber(num) * factor, unit, system);
+    return q > 0 ? `${number(q, u)} ${unitLabel(u, q)}` : whole;
+  });
 }
 
 // stepText rewrites the amounts in a step into the unit system ("Put 100g

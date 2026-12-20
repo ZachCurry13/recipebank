@@ -93,7 +93,7 @@ func init() {
 		split cut into piece inch strip wedge round mashed toasted roasted steamed boiled serve served little
 		frying greasing brushing dusting sprinkling topping caster superfine icing confectioners granulated
 		self rising raising all purpose plain double single heavy whipping skim essential therapeutic grade food
-		distilled filtered`) {
+		distilled filtered tsp tbsp teaspoon tablespoon cup ounce oz`) {
 		descriptors[singular(d)] = true
 	}
 }

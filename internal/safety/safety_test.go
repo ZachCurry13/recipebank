@@ -175,7 +175,7 @@ func TestHomeHazards(t *testing.T) {
 
 func TestStrictKnowsPlainFoods(t *testing.T) {
 	plain := dish("2 cups plain flour", "2 large eggs", "1 red bell pepper, seeded and diced", "caster sugar to serve",
-		"1 tbsp sunflower or vegetable oil plus a little extra for frying", "10 drops peppermint essential oil", "1 tsp xylitol")
+		"1 tbsp sunflower or vegetable oil plus a little extra for frying", "10 drops peppermint essential oil", "1 tsp xylitol", "1 tbsp fresh or 1 tsp. dried parsley")
 	if v := Check(plain, allergic("milk", Severe)); v.Status != OK {
 		t.Errorf("plain foods, severe milk: %s %+v", v.Status, v.Reasons)
 	}

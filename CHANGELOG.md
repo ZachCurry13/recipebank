@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.1] - 2026-12-19
+
+Two fixes for ingredient lines that give a choice, like "1 tbsp fresh or 1 tsp. dried parsley".
+
+### 🛠 Fixes
+- **The second amount now scales.** Doubling the recipe used to double only the first amount ("2 tbsp fresh or 1 tsp. dried parsley"); now it reads "2 tsp." too, in US and metric, in the cooking view and the cookbook.
+- **No false strict-mode warning on such lines.** A line like the one above was flagged "check sesame / check soy" because the unit word hid that it was plain parsley. Real unknowns (a "mystery blend") are still flagged.
+
 ## [0.10.0] - 2026-12-03
 
 A calmer app, and a new Warm theme.
