@@ -81,6 +81,11 @@ func (s *Server) handleConnectRules(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// connectErr is an error an assistant reads: it always says where the rules are, so one that skipped them is sent back.
+func connectErr(w http.ResponseWriter, code int, msg string) {
+	writeJSON(w, code, map[string]string{"error": msg, "rules": "GET /connect/rules (with the key) says what is accepted"})
+}
+
 // connectUser checks the key and the limits for a send; it answers and returns false when it must stop.
 func (s *Server) connectUser(w http.ResponseWriter, r *http.Request) (*store.User, bool) {
 	u, ok := s.keyUser(w, r)
@@ -88,11 +93,11 @@ func (s *Server) connectUser(w http.ResponseWriter, r *http.Request) (*store.Use
 		return nil, false
 	}
 	if !s.keySends.allow(u.Username) {
-		writeErr(w, http.StatusTooManyRequests, "too many sends this hour; try again later")
+		connectErr(w, http.StatusTooManyRequests, "too many sends this hour; try again later")
 		return nil, false
 	}
 	if n, err := s.Store.LatersOf(u.ID); err != nil || n >= laterMax {
-		writeErr(w, http.StatusConflict, "Read later is full; check and save or delete some first")
+		connectErr(w, http.StatusConflict, "Read later is full; check and save or delete some first")
 		return nil, false
 	}
 	return u, true
@@ -101,17 +106,17 @@ func (s *Server) connectUser(w http.ResponseWriter, r *http.Request) (*store.Use
 // keyUser finds who the key belongs to.
 func (s *Server) keyUser(w http.ResponseWriter, r *http.Request) (*store.User, bool) {
 	if !s.keyTries.allow(remoteHost(r)) {
-		writeErr(w, http.StatusTooManyRequests, "too many attempts; try again in a few minutes")
+		connectErr(w, http.StatusTooManyRequests, "too many attempts; try again in a few minutes")
 		return nil, false
 	}
 	token, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	u, err := s.Store.UserByAPIKey(strings.TrimSpace(token))
 	if token == "" || err != nil {
-		writeErr(w, http.StatusUnauthorized, "that key isn't valid, or it was replaced or revoked")
+		connectErr(w, http.StatusUnauthorized, "that key isn't valid, or it was replaced or revoked")
 		return nil, false
 	}
 	if !u.CanManage() {
-		writeErr(w, http.StatusForbidden, "this account can't add recipes")
+		connectErr(w, http.StatusForbidden, "this account can't add recipes")
 		return nil, false
 	}
 	return u, true
@@ -129,7 +134,7 @@ func (s *Server) keepForLater(w http.ResponseWriter, u *store.User, l store.Late
 		return
 	}
 	s.wakeLater()
-	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "id": id,
+	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "id": id, "rules": "GET /connect/rules",
 		"message": "Received. It is being read and will wait under Read later in RecipeBank until its owner checks and saves it."})
 }
 
@@ -144,7 +149,7 @@ func (s *Server) handleConnectText(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(body.Text) == "" {
-		writeErr(w, http.StatusBadRequest, `send the recipe as {"text": "…"}`)
+		connectErr(w, http.StatusBadRequest, `send the recipe as {"text": "…"}`)
 		return
 	}
 	s.keepForLater(w, u, store.Later{Kind: "text", Text: body.Text}, body.Area)
@@ -186,7 +191,7 @@ func (s *Server) handleConnectRecipe(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if rc.Title == "" || len(rc.Ingredients) == 0 || len(rc.Steps) == 0 {
-		writeErr(w, http.StatusBadRequest, "a recipe needs a title, ingredients (a list of lines) and steps (a list)")
+		connectErr(w, http.StatusBadRequest, "a recipe needs a title, ingredients (a list of lines) and steps (a list)")
 		return
 	}
 	rc.Clean()
@@ -201,7 +206,7 @@ func (s *Server) handleConnectRecipe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.Push.Notify("ready", u.ID, push.Message{Title: "📥 Ready to check", Body: rc.Title + " was sent. Check it and save it.", URL: "/#/add", Tag: "ready"})
-	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "id": id, "message": "Received. It is under Read later for its owner to check and save."})
+	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "id": id, "rules": "GET /connect/rules", "message": "Received. It is under Read later for its owner to check and save."})
 }
 
 // handleConnectPhotos (key, no cookie) takes 1 to 4 photos of one recipe, as multipart files
@@ -214,18 +219,18 @@ func (s *Server) handleConnectPhotos(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 40<<20)
 	datas, area, err := connectPhotos(r)
 	if err != nil {
-		writeErr(w, http.StatusBadRequest, err.Error())
+		connectErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	if len(datas) == 0 || len(datas) > 4 {
-		writeErr(w, http.StatusBadRequest, "send 1 to 4 photos of one recipe")
+		connectErr(w, http.StatusBadRequest, "send 1 to 4 photos of one recipe")
 		return
 	}
 	var names []string
 	for _, d := range datas {
 		name, err := s.savePhoto(d)
 		if err != nil {
-			writeErr(w, http.StatusBadRequest, err.Error())
+			connectErr(w, http.StatusBadRequest, err.Error())
 			return
 		}
 		names = append(names, name)

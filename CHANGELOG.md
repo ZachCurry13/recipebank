@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.1] - 2026-12-20
+
+Agent connection: the rules always come from RecipeBank.
+
+### 🤖 Agent connection
+- **Every reply points back to the rules.** Answers to an assistant, errors included, now say where `GET /connect/rules` is, and the pasted prompt tells the assistant to read them before every job. The rules live only in RecipeBank, so changing them never means pasting a new prompt.
+
 ## [0.11.0] - 2026-12-20
 
 An AI assistant can add recipes for you.

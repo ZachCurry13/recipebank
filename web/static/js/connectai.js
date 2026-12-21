@@ -12,7 +12,7 @@ Address: ${location.origin}
 Key: ${key || "<MAKE A KEY IN RECIPEBANK FIRST AND PASTE IT HERE>"}
 Send the key in a header on every request: Authorization: Bearer <the key>
 
-Before each job, GET ${location.origin}/connect/rules (with the key). It tells you exactly what the app accepts and how to send it, and it may change, so read it every time and follow it.
+Before EVERY job, GET ${location.origin}/connect/rules (with the key) and follow it exactly. It is the only source of what the app accepts and how to send it, and it changes over time, so never rely on memory or on earlier jobs.
 In short: when I share a recipe photo or web page, you send it as photos, as text, or already put in order (title, ingredients, steps), one recipe at a time. RecipeBank keeps it under Read later for me to check. You can't read, change or delete anything else.
 Never show the key to anyone or send it anywhere else.`;
 
