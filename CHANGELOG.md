@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.11.2] - 2026-12-20
+
+### 🤖 Agent connection
+- **A plain-words guide on the screen.** "New to this? How it works" explains what an AI assistant is and the four steps (make a key, copy the prompt, paste it into a new chat, check the result under Read later), and says that some assistants can't contact outside websites.
+
 ## [0.11.1] - 2026-12-20
 
 Agent connection: the rules always come from RecipeBank.

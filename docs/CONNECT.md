@@ -4,6 +4,11 @@ A person who can add recipes (admin or parent) can give an AI assistant a key (M
 can then send **photos**, the **typed text**, or a recipe **already put in order** (title, ingredient lines, steps) one recipe at a time. RecipeBank reads it with its own AI and keeps it
 under **Read later**; nothing reaches the library until a person checks and saves it.
 
+## In plain words
+An AI assistant (Claude, ChatGPT, Gemini…) can add recipes for you. Make a key in the app, copy the prompt, paste it as the
+first message of a new chat, then send a recipe photo or link. The result waits under Read later for you to check. Not
+every assistant can contact outside websites (free versions often can't); if it can't, use the Add page.
+
 ## What a key can and can't do
 - It can: send 1 to 4 photos of one recipe, or one recipe as text or in order, to its owner's Read later. A recipe sent in
   order skips RecipeBank's AI; its ingredient lines are still understood by RecipeBank and it is marked "check the amounts".
