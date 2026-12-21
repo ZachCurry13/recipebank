@@ -27,7 +27,7 @@ var mcpTools = []map[string]any{
 			"ingredients": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "one ingredient per line, with its amount exactly as written"},
 			"steps":       map[string]any{"type": "array", "items": map[string]any{"type": "string"}},
 			"servings":    map[string]any{"type": "number"}, "source_url": map[string]any{"type": "string"},
-			"summary": map[string]any{"type": "string"}, "notes": map[string]any{"type": "string"},
+			"summary": map[string]any{"type": "string", "description": "only words written on the source; otherwise leave out"}, "notes": map[string]any{"type": "string", "description": "only words written on the source; otherwise leave out"},
 			"course": map[string]any{"type": "string"}, "cuisine": map[string]any{"type": "string"},
 			"prep_min": map[string]any{"type": "integer"}, "cook_min": map[string]any{"type": "integer"},
 			"area": map[string]any{"type": "string", "enum": []string{"kitchen", "home"}, "description": "home for cleaners, toothpaste and the like"}}}},
