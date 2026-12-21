@@ -6,7 +6,7 @@ few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were 
 
 ## 1. Where things stand (2026-12-20)
 
-- **Latest release: 0.12.0** (2026-12-20), the connector: `POST /mcp/<key>` (MCP, two tools) so Gemini/ChatGPT/Claude custom connectors can add to Read later; address shown in Me → Agent connection. Same idea as NovelCheck's `mcp.go`. Tested with Go tests and curl; not tried in any real app (Gemini's custom-app flow mentions OAuth, so it may ask for more). `docs/CONNECT.md`.
+- **Latest release: 0.12.1** (2026-12-20; adds a no-key "Copy as a skill request (Gemini)" message, not tried in Gemini). 0.12.0, the connector: `POST /mcp/<key>` (MCP, two tools) so Gemini/ChatGPT/Claude custom connectors can add to Read later; address shown in Me → Agent connection. Same idea as NovelCheck's `mcp.go`. Tested with Go tests and curl; not tried in any real app (Gemini's custom-app flow mentions OAuth, so it may ask for more). `docs/CONNECT.md`.
 - **0.11.3** (2026-12-20; 0.11.0 added it, 0.11.2 added a plain-words guide, 0.11.3 a no-key prompt for assistants that can't connect, such as Gemini skills, which can't make web requests; not tried with a real Gemini), Agent connection: Me → Agent connection
   makes a per-person key (hash in `api_keys`) and a prompt for any AI assistant. `POST /connect/photos` and
   `/connect/text` add a card to the owner's Read later; `POST /connect/recipe` takes a recipe already put in order; `GET /connect/rules` gives the assistant its rules, and every reply to an assistant points back to it. Tested
