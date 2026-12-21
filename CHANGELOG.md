@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.11.0] - 2026-12-20
+
+An AI assistant can add recipes for you.
+
+### 🤖 Agent connection
+- **Me → Agent connection** makes a private key and a prompt to paste into any AI assistant. The assistant sends a photo, the typed text, or a recipe it has already put in order (from a web page, say); RecipeBank keeps it under **Read later** for you to check and save, and reads photos and text with its own AI.
+- **The key does only that.** It can't read, change or delete anything, and nothing reaches the library until you check it. Each person has one key; a new key stops the old one, and "Remove key" ends it.
+- The assistant reads the current rules from RecipeBank before each job, so they can change without you pasting a new prompt. Details are in `docs/CONNECT.md`.
+
 ## [0.10.2] - 2026-12-20
 
 Metric view weighs more foods, and spoons too.

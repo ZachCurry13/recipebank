@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"net/http"
 	"sync"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -47,6 +48,8 @@ type Server struct {
 	shareTmpl   *template.Template
 	timers      push.Timers // cook-mode timers that buzz the phone
 	logins      *loginLimiter
+	keyTries    *loginLimiter // requests with a key, per address
+	keySends    *loginLimiter // photo sends, per person
 	guestWrites *loginLimiter // changes through events' guest links, per address
 	semMu       sync.Mutex    // "Search by meaning": the last indexing error, and recent searches' vectors
 	semErr      string
@@ -67,6 +70,7 @@ type Server struct {
 
 func (s *Server) Router() http.Handler {
 	s.logins = newLoginLimiter()
+	s.keyTries, s.keySends = newKeyLimiter(60, 5*time.Minute), newKeyLimiter(keysPerHour, time.Hour)
 	s.guestWrites = newRateLimiter(40, 10*60)
 	s.tvNew = newRateLimiter(20, 10*60)
 	s.tvTries = newRateLimiter(15, 10*60)
@@ -112,7 +116,11 @@ func (s *Server) Router() http.Handler {
 	r.Get("/e/{token}", s.handleGuestPage)      // an event's guest page, no sign-in
 	r.Get("/cal/{token}", s.handleCalendarFeed) // the meal plan for a calendar app, no sign-in
 	r.Get("/bug/{token}", s.handleBugPage)      // a bug report, no sign-in, 30 days
-	r.Get("/bugs/{token}", s.handleBugList)     // every bug report, through the one list link
+	r.Get("/connect/rules", s.handleConnectRules)
+	r.Post("/connect/text", s.handleConnectText)
+	r.Post("/connect/recipe", s.handleConnectRecipe)
+	r.Post("/connect/photos", s.handleConnectPhotos) // an assistant's key adds photos to Read later (see connect_handlers.go)
+	r.Get("/bugs/{token}", s.handleBugList)          // every bug report, through the one list link
 	r.Get("/bugs/{token}/{id}", s.handleBugListOne)
 	r.Delete("/bugs/{token}/{id}", s.handleBugListDelete) // a resolved report
 

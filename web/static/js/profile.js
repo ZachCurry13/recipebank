@@ -1,12 +1,13 @@
 // Me: units, theme, a simpler view, password, sign out.
 import { put } from "./api.js";
-import { $, esc, attempt, featureOn } from "./ui.js";
+import { $, esc, attempt, featureOn, canManage } from "./ui.js";
 import { applyAppearance } from "./appearance.js";
 import { signOut } from "./app.js";
 import { renderPushCard } from "./push.js";
 import { welcome } from "./firstrun.js";
 import { renderSimpler } from "./simpler.js";
 import { renderCalendar } from "./calendarlink.js";
+import { renderConnect } from "./connectai.js";
 import { section, wireSections } from "./sections.js";
 
 export function renderProfile(view, params, state) {
@@ -30,6 +31,7 @@ export function renderProfile(view, params, state) {
       </form>`)}
     ${section("push", "🔔", "Phone notifications", "Timers, new recipes, reminders", `<div id="push-card" class="card space-y-3"></div>`)}
     ${section("simpler", "🌿", "Keep it simple", "Hide pages you don't use", `<div id="simpler"></div>`)}
+    ${canManage(u) ? section("connect", "🤖", "Agent connection", "Let an AI assistant add recipes", `<div id="connect"></div>`) : ""}
     ${featureOn(state, "plan") ? section("calendar", "📅", "Calendar link", "The meal plan in your phone's calendar", `<div id="calendar"></div>`) : `<div id="calendar" hidden></div>`}
     ${section("password", "🔑", "Password", "", `
       <form id="pw" class="card space-y-3">
@@ -47,6 +49,7 @@ export function renderProfile(view, params, state) {
   wireSections(view, "me");
   renderSimpler($("#simpler", view), state);
   renderCalendar($("#calendar", view), state).catch(() => {});
+  if ($("#connect", view)) renderConnect($("#connect", view)).catch(() => {});
   renderPushCard($("#push-card", view), u).catch(() => {});
   $("#welcome", view).onclick = () => welcome(state);
   const guide = $("#setup-guide", view);

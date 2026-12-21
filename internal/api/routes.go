@@ -71,6 +71,9 @@ func (s *Server) memberRoutes(r chi.Router) {
 
 // parentRoutes add and edit recipes and people.
 func (s *Server) parentRoutes(r chi.Router) {
+	r.Get("/apikey", s.handleKeyInfo)
+	r.Post("/apikey", s.handleKeyNew)
+	r.Delete("/apikey", s.handleKeyRevoke)
 	r.Post("/import/url", s.inBackground(s.handleImportURL, nil))
 	r.Post("/import/photo", s.inBackground(s.handleImportPhoto, s.photoToLater))
 	r.Post("/import/photo/again", s.inBackground(s.handleReadAgain, nil))
