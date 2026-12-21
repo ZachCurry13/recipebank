@@ -16,7 +16,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      RECIPEBANK_TRUST_PROXY: "true"               # honor CF-Connecting-IP / X-Forwarded-For behind a proxy
+      # RECIPEBANK_TRUST_PROXY: "true"             # only when your own proxy or tunnel is the only way in (see README)
       RECIPEBANK_SESSION_DAYS: "30"
       TZ: Etc/UTC                                  # change to your time zone, e.g. Europe/Berlin
     volumes:

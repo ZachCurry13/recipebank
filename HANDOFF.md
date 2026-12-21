@@ -4,14 +4,29 @@ Shared between the owner's two computers through git. **Read it at the start of 
 few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were agreed and built, are in
 `docs/HANDOFF-ARCHIVE.md`; what each version does is in `CHANGELOG.md`.
 
-## 1. Where things stand (2026-12-20)
+## 1. Where things stand (2026-12-21)
 
-- **Latest release: 0.13.0** (2026-12-20; a badge on the Add tab counts ready Read later cards; the connector has a `check_recipe` tool (titles only) so assistants avoid duplicates; not tried in a real Gemini yet; the key can now learn whether a title exists). 0.12.5 ( the Gemini steps no longer ask for a skill: the connector alone is the path; the skill was not proven needed). 0.12.4 ( assistants are told not to write their own summary, notes, course or cuisine; worked once in real Gemini: a handwritten card came through with correct amounts via the connector). 0.12.3 ( the "Send it to myself" share button is gone, replaced by a plain copy-and-email-yourself step). 0.12.2 ( Me → Agent connection is a three-step guide: make the address, pick Gemini/Claude/ChatGPT/other, use it; the steps come from help pages and were not tried). 0.12.1 (adds a no-key "Copy as a skill request (Gemini)" message, not tried in Gemini). 0.12.0, the connector: `POST /mcp/<key>` (MCP, two tools) so Gemini/ChatGPT/Claude custom connectors can add to Read later; address shown in Me → Agent connection. Same idea as NovelCheck's `mcp.go`. Tested with Go tests and curl; not tried in any real app (Gemini's custom-app flow mentions OAuth, so it may ask for more). `docs/CONNECT.md`.
-- **0.11.3** (2026-12-20; 0.11.0 added it, 0.11.2 added a plain-words guide, 0.11.3 a no-key prompt for assistants that can't connect, such as Gemini skills, which can't make web requests; not tried with a real Gemini), Agent connection: Me → Agent connection
-  makes a per-person key (hash in `api_keys`) and a prompt for any AI assistant. `POST /connect/photos` and
-  `/connect/text` add a card to the owner's Read later; `POST /connect/recipe` takes a recipe already put in order; `GET /connect/rules` gives the assistant its rules, and every reply to an assistant points back to it. Tested
-  with Go tests and curl on a throwaway server; not tried with a real assistant, a real photo or through the remote
-  address. See `docs/CONNECT.md`.
+- **Latest release: 0.13.0** (2026-12-20). `main` is at its release commit.
+- **Not released, not pushed: branch `fix/review-2026-12-21`, planned as 0.14.0.** A bug and consistency review of the
+  whole app that the owner asked for. What changed is in `CHANGELOG.md`; the parts worth knowing:
+  - Allergies: `internal/safety/readymade.go` is a table of ready-made foods (what each has, what it may have), checked
+    line by line in a test. Before it, the middle level said OK for most of them. It was written from general knowledge
+    of US labels, not looked up label by label.
+  - Agent connection: `internal/api/mcp_tools.go` holds what assistants copy, with `connectorVersion`; `api_keys.connector`
+    remembers which version each assistant fetched. **This release changes the connector, so everyone connects once more.**
+  - `RECIPEBANK_TRUST_PROXY` is off by default now; the built-in tunnel is trusted without it (`realIP`).
+  - `web/test/` holds the first JavaScript tests, run by `go test ./web`.
+  - **Checked:** all tests, the race detector, govulncheck (nothing the code uses), and the changed screens on a
+    throwaway server at 360 px. **Not checked:** a real Gemini with the new connector, Claude and ChatGPT at all, a
+    real phone, and the service worker in a real browser (only with a stand-in).
+- **Waiting for the owner to decide:** (1) the middle allergy level counts a food nobody named as OK, while the hard rule
+  in `CLAUDE.md` says unknown is never OK for a real allergy; only Severe follows it. (2) Vegetable oil and mayonnaise are
+  usually soybean oil in the US and say OK for a soy allergy. (3) On a new install the first visitor makes the admin
+  account, which the owner's rules for container apps rule out. (4) An assistant's key never expires.
+- **Agent connection (0.11.0 to 0.13.0, 2026-12-20):** Me → Agent connection gives each person a key (hash in `api_keys`)
+  and a connector address for Gemini, Claude or ChatGPT; what they send waits under Read later. Tried once for real: Gemini
+  turned a photo of a handwritten card into a recipe with every amount right (with a Gemini skill also set up, so the
+  connector alone isn't proven). `docs/CONNECT.md`.
 - **0.10.2** (2026-12-20): Metric view weighs sour cream, mayonnaise, yogurt and more, and
   tablespoons/teaspoons of foods on that list (`web/static/js/cupweights.js`, standard averages). Not seen on a phone.
 - **0.10.1** (2026-12-19): a second amount inside an ingredient name ("fresh or 1 tsp. dried parsley")
@@ -123,9 +138,8 @@ wanted), Mealie/Tandoor/Paprika imports (to review with the user), Google Cast, 
 0. Ideas from the photo test, not built: have the reader mark an amount it is unsure of (it never used `[?]`);
    a second reading pass on fractions and units; try a bigger or different model; test real phone photos of the
    family's own cards with `cmd/photoeval`.
-1. The user updates TrueNAS to 0.9.1 and tries it (and 0.9.0's features): Read it later, the `/tv` kitchen screen (pairing from cook mode),
-   the calendar link (Google needs the outside address), and search by meaning (needs an embedding model:
-   Admin -> AI). Fixes go out as 0.9.x from a `feature/v0.9.x` or `fix/...` branch off `main`.
+1. The owner decides on releasing 0.14.0 and on the open questions in section 1, then updates, connects Gemini again and
+   sends one recipe with a cooking time on it. Fixes go out from a `fix/...` branch off `main`.
 2. Not tried for real yet (need a real AI or an https address on a phone): the fridge photo, the dish photo, AI
    substitutes, two-step card reading with a big model, nutrition beyond flour (DEMO_KEY's hourly limit), live camera
    scanning, notifications, voice, the Android share target, and the import formats (need real export files).
@@ -133,4 +147,3 @@ wanted), Mealie/Tandoor/Paprika imports (to review with the user), Google Cast, 
    still held. Follow `docs/MAINTENANCE.md`; the weekly audit keeps one issue on GitHub.
 4. The user's AI was Ollama with qwen2.5:3b / qwen2.5vl:3b (too small for handwriting); Gemini's free tier
    (OpenAI-compatible, a Flash model) or a bigger Ollama model reads cards better.
-5. Ask the user what comes next (0.10 ideas: none chosen yet).

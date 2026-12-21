@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.14.0] - 2026-12-21
+
+A check of the whole app: more foods on the allergy lists, right weights in metric, and a sturdier Agent connection.
+
+### ⚠️ Allergies
+- **Foods that wrongly said OK.** For someone marked **Allergic**, some foods that contain the allergen came out as OK because their names weren't on the lists: Reese's and Snickers (peanut), brioche, croissants, Nutella and "half & half" (milk), macarons (egg), "crabmeat" (shellfish), angel hair and other pasta names (wheat), liquid aminos (soy). "Cookies", "brownies" and "quiches" weren't recognized as cookie, brownie and quiche. Now more than 200 ready-made foods are listed with what each has or may have. **Severe (strict)** already said "not sure" for these.
+- **Some of your recipes will change** from OK to "check the label" or "not for". Nothing has to be redone: every recipe is checked fresh each time it's opened.
+- **"Gluten-free all-purpose flour"** and "flour (gluten-free)" no longer count as wheat; they ask you to check the label. Buckwheat flour isn't wheat either. Zucchinis, kiwis and chilis no longer trip strict mode.
+- **A recipe an assistant sent stays "not sure"** for allergies until someone ticks that they compared it with the original, like a photo RecipeBank reads itself. Recipes saved before this version don't have that mark, so give those a second look.
+- The Family page now says what **Allergic** does with a food RecipeBank has never heard of: it counts as OK. Choose **Severe (strict)** when it must never guess.
+
+### 🔌 Agent connection
+- **No computer needed for Gemini and Claude.** They can be connected in the web browser on a phone, so the "email it to yourself" step is gone. The steps for Gemini, Claude and ChatGPT are corrected from their own help pages.
+- **Please connect once more.** This version changes the connector: remove RecipeBank in your assistant, make a new address under Me → Agent connection, and add it again. From now on RecipeBank tells you, on that screen and in the assistant's answer, when your assistant has an older copy.
+- **Fewer refusals.** A recipe with times or servings written as "15.0" or "4" was turned away without a reason. Now those are understood, and a refusal says what's wrong.
+- **Unreadable words are flagged.** Assistants now write [?] after what they can't read, and that line shows as "not sure". Before, they wrote [unclear], which RecipeBank didn't notice.
+- **Better duplicate check.** It compares whole words ("Cake" isn't "Chocolate Cake"), knows short titles, and the same recipe sent twice is one card.
+- **The badge on Add keeps up:** it updates when you come back to the app, once a minute while it's open, and as soon as you save or remove a card.
+- Someone guessing addresses can no longer stop your assistant, and a removed address says that it was removed.
+
+### ⚖️ Amounts
+- **Wrong weights in metric.** Foods were matched by part of a word: butternut squash was weighed as butter, Rice Krispies as rice, panko as breadcrumbs. Whole words count now.
+
+### 🛠 Fixes
+- A crash while reading a photo or text in the background no longer takes the whole server down.
+- Opening the app offline could show a shared recipe, or the error page of a tunnel that was down. Only the app itself is kept now.
+- Sharing a written-out recipe from the phone's share menu keeps the recipe even when it mentions a web page, and says so when it had to be cut.
+- Paste text without an AI understands "Title:", "Serves:" and "Notes:" lines.
+- A reading no longer fails because the AI wrote a number as text.
+- The dinner notification no longer names whose allergy a meal breaks: it shows on a locked phone. It says to open the app instead.
+
+### 🔒 Security
+- **Sign-in tries are counted properly.** Someone on the home network could dodge the limit by faking a header. `RECIPEBANK_TRUST_PROXY` is now off unless you turn it on. The built-in remote access needs nothing. If you use your own proxy or tunnel, see the README.
+- The server's request log hides keys and private links, and big uploads leave no temporary files behind.
+
 ## [0.13.0] - 2026-12-20
 
 ### 🔌 Agent connection
@@ -9,24 +44,24 @@
 ## [0.12.5] - 2026-12-20
 
 ### 🔌 Agent connection
-- The Gemini steps no longer ask you to create a skill. The connector alone sends recipes to Read later; the skill only added a shortcut and a fallback, and was not needed in the one real test. A skill you already made keeps working, and you can delete it in Gemini.
+- The Gemini steps no longer ask you to create a skill. The connector alone sends recipes to Read later; the skill only added a shortcut and a fallback. (The one real test had both, so whether the connector works without the skill wasn't tested.) A skill you already made keeps working, and you can delete it in Gemini.
 
 ## [0.12.4] - 2026-12-20
 
 ### 🔌 Agent connection
-- Assistants are now told to leave the summary, notes, course and cuisine empty unless the recipe itself says them, so they no longer add a description of their own. The connector and the rules pick this up right away. A Gemini skill you already made keeps its old text until you make it again from the new message.
+- Assistants are now told to leave the summary, notes, course and cuisine empty unless the recipe itself says them, to keep them from adding a description of their own. An assistant may keep its older copy of the connector until you connect it again. A Gemini skill you already made keeps its old text until you make it again from the new message.
 
 ## [0.12.3] - 2026-12-20
 
 ### 🔌 Agent connection
-- The "Send it to myself" button did nothing for some phones, so it is gone. The step now says it plainly: copy the address, email it to yourself, open that email on the computer.
+- The "Send it to myself" button did nothing on a phone it was tried on, so it is gone. The step now says it plainly: copy the address, email it to yourself, open that email on the computer.
 
 ## [0.12.2] - 2026-12-20
 
 ### 🔌 A guided Agent connection
 - **Me → Agent connection is now three steps.** Step 1 makes your connector address (shown once, with a Copy button and a "Send it to myself" button for pasting on a computer). Step 2 asks which assistant you use (Gemini, Claude, ChatGPT or another) and shows only those steps. Step 3 says how to send a recipe and where to check it.
 - The first prompt (with the key) is folded away under "Extra", since only assistants that can send web requests need it.
-- The steps come from each app's help pages and were not tried yet; the screen says so and points to More → Report a bug.
+- The steps were not tried yet; the screen says so and points to More → Report a bug.
 
 ## [0.12.1] - 2026-12-20
 
@@ -38,7 +73,7 @@
 ### 🔌 A connector for AI apps
 - **Connector address.** Some AI apps (Gemini, ChatGPT, Claude's chat) can't send a web request with a key, but can add a custom connector or custom app by address. Me → Agent connection now also shows a connector address when you make a key. It has two tools: send a recipe already put in order, or send the text. Both wait under **Read later** for you to check, as before, and the key can do nothing else.
 - **Private address.** The key is inside the connector address, so keep it private; the address is kept out of the server's request log. Making a new key stops the old address.
-- **Not tried in a real app yet.** The steps shown for each app come from their help pages. Gemini wants its custom apps added on a computer (US, 18+, English, personal account); if an app asks for a sign-in, tell me.
+- **Not tried in a real app yet.** Gemini wants its custom apps added in its web version (US, 18+, English, personal account).
 
 ## [0.11.3] - 2026-12-20
 

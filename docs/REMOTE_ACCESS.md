@@ -49,7 +49,7 @@ RecipeBank already needs a password. For extra peace of mind, Cloudflare can ask
 
 ## Alternative: TrueNAS's own Cloudflared app
 
-If you already run the tunnel as its own TrueNAS app: add a route with the URL `YOUR-TRUENAS-IP:30090` (RecipeBank's port) instead of `localhost:8080`, and leave **Remote access** in RecipeBank turned off.
+If you already run the tunnel as its own TrueNAS app: add a route with the URL `YOUR-TRUENAS-IP:30090` (RecipeBank's port) instead of `localhost:8080`, and leave **Remote access** in RecipeBank turned off. RecipeBank then sees every outside visitor as one address, so they share its limit on sign-in tries (10 in 5 minutes). If the tunnel is the only way to reach RecipeBank, set `RECIPEBANK_TRUST_PROXY` to `true` and each visitor is counted separately; don't if the port is also open on your home network, because anyone there could then dodge that limit.
 
 ## Troubleshooting
 

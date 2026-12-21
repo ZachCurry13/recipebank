@@ -59,3 +59,7 @@ CHANGELOG 0.3.0 written; every page checked at 360×760 (light and dark).
   addresses; cloudflared 2026.9.3 -> 2026.10.7; sqlite 1.59 -> 1.62; CI on the newest Go 1.26 patch and the Node 24
   action versions. govulncheck finds nothing; build and tests pass. Still held: anthropic-sdk-go, chi, x/image.
   Needs the owner: release 0.9.1, then confirm Admin -> Remote access still connects.
+- Review 2026-12-21 (branch `fix/review-2026-12-21`, written up as 0.14.0, not released): govulncheck finds nothing the
+  code uses. x/net 0.64 and chi 5.5 fix holes in functions RecipeBank doesn't call; those, and the other newer versions
+  in the weekly audit (anthropic-sdk-go, x/crypto, x/image, sqlite, cloudflared), were left for the owner to decide.
+  Bugs found and fixed are in `CHANGELOG.md`.

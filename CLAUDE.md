@@ -12,6 +12,7 @@ dislikes and heat; Home & Care recipes (cleaners, toothpaste, mouthwash) get saf
 - `internal/llm/` AI client (OpenAI-compatible, Anthropic), photo reading, recipe prompt
 - `internal/files/` where files live (`/config` or legacy `/data` database, `/photos`, `/cache`), moving photos, previews, AI-size copies
 - `web/static/` embedded web app (ES modules in `js/`, compiled `css/app.css`) · `web/tailwind.input.css`
+- `web/test/` tests of the amounts math and the offline page; `go test ./web` runs them when Node is installed
 - `docs/` TrueNAS guide, STATUS · `concepts/` local-only notes (git-excluded, never commit)
 
 ## Run, build, test
@@ -48,6 +49,9 @@ dislikes and heat; Home & Care recipes (cleaners, toothpaste, mouthwash) get saf
 - Small models misread fractions and units and never say so: amounts are always reviewed before saving, and a wrong
   amount must not look sure. Measure with `cmd/photoeval` on real cards before claiming a model reads handwriting.
 - A hosted AI's "busy" or 503 answer is the provider's, not a bug: don't change code for it.
+- Agent connection (`internal/api/mcp*.go`, `connect_*.go`, `docs/CONNECT.md`): assistants keep a copy of the connector's
+  tools and rules, so raise `connectorVersion` with every change to them (a test fails until you do), and collect such
+  changes: each one makes people connect again.
 - Setup helpers (`aisetup.js`, `aionline.js`) pick models automatically but ask before downloads; the old full form
   stays under Admin → Advanced.
 

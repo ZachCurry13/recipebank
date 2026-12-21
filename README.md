@@ -1,6 +1,6 @@
 # RecipeBank
 
-A self-hosted recipe bank for the whole family. Every recipe is checked against **each person's allergies, diets, dislikes and heat limit**, and never says "OK" for a real allergy unless every ingredient is accounted for. A separate **Home & Care** area holds home-made cleaners, toothpaste, mouthwash and more, with safety warnings for kids, pets and surfaces.
+A self-hosted recipe bank for the whole family. Every recipe is checked against **each person's allergies, diets, dislikes and heat limit**, and on the strict setting it never says "OK" unless every ingredient is a food it knows. A separate **Home & Care** area holds home-made cleaners, toothpaste, mouthwash and more, with safety warnings for kids, pets and surfaces.
 
 Runs as one small Docker container (made for TrueNAS SCALE), works on phones, and keeps everything on your own server.
 
@@ -9,7 +9,7 @@ Runs as one small Docker container (made for TrueNAS SCALE), works on phones, an
 - **Add recipes** from a link (most recipe sites include a standard recipe format RecipeBank reads exactly), from **photos** of handwritten cards or cookbook pages (the AI reads them and marks lines it wasn't sure about), from pasted text, typed in, or brought over from **Paprika, Mealie or Tandoor**.
 - **Who can eat it:** for each person, ✓ OK, ✕ Not for (with the reason and the ingredient), or ⚠ Not sure (check the label). Allergies come in three strengths:
   - **Avoid:** only ingredients that clearly contain it count.
-  - **Allergic:** "may contain" and packaged foods are flagged so you check the label.
+  - **Allergic:** "may contain" and packaged foods are flagged so you check the label. A food it has never heard of counts as OK.
   - **Severe (strict):** every ingredient must be a plain food RecipeBank knows, or one whose label a parent checked.
   - Hidden names are known (whey and ghee are milk, tahini is sesame, Worcestershire has fish, soy sauce has wheat) and look-alikes aren't flagged (coconut milk, nutmeg, eggplant).
   - US list of 9 major allergens, or the EU's 14.
@@ -23,6 +23,7 @@ Runs as one small Docker container (made for TrueNAS SCALE), works on phones, an
 - **Smart search:** ask in plain words ("quick dairy-free dinners everyone can eat").
 - **What can I make?** from what's ticked, typed or seen in a photo of the fridge, and **Substitute** for an ingredient you don't have, only with stand-ins that suit everyone eating.
 - **Card photos read carefully:** a word-for-word copy first, a check for missed or misread lines (a recipe stays "not sure" for allergies until someone checks it against the card), **read again**, and reading hints learned from the family's corrections.
+- **An AI assistant can add recipes for you:** send Gemini, Claude or ChatGPT a photo of a card, and the recipe waits for you to check and save ([docs/CONNECT.md](docs/CONNECT.md)).
 - **From a dish:** a photo of a meal finds similar recipes, or the AI drafts its best guess.
 - **We cooked it** with each person's 👍/👎, **nutrition estimates** from USDA FoodData Central, **printing** and a **family cookbook** to print or save as a PDF, and sharing links from an Android phone.
 - **Events** (holiday dinners and potlucks, every dish checked for everyone coming), a **budget** from pantry prices, **planned leftovers**, **email** a recipe or the list, and how hard each recipe is.
@@ -54,7 +55,7 @@ The image is `ghcr.io/zachcurry13/recipebank` (`:latest` is the newest release).
 | `RECIPEBANK_DATA_DIR` | `/config` if mounted, else `/data` (an existing `/data` database always wins) | The database |
 | `RECIPEBANK_PHOTOS_DIR` | `/photos` if mounted, else inside the database folder | Dish photos and card scans |
 | `RECIPEBANK_CACHE_DIR` | `/cache` if mounted, else inside the database folder | Smaller copies of photos (safe to delete) |
-| `RECIPEBANK_TRUST_PROXY` | `true` | Use the visitor's address from a proxy or Cloudflare |
+| `RECIPEBANK_TRUST_PROXY` | `false` | Turn on only when a proxy or tunnel of your own is the only way in: it believes the visitor's address that proxy passes on. The built-in Cloudflare Tunnel doesn't need it. |
 | `RECIPEBANK_SESSION_DAYS` | `30` | How long "Keep me signed in" lasts |
 | `RECIPEBANK_ADMIN_USER` / `RECIPEBANK_ADMIN_PASSWORD` | | Optional: create the first admin at start instead of in the browser |
 
