@@ -39,19 +39,30 @@ func (l *Later) unpack() {
 	_ = json.Unmarshal([]byte(l.PhotosJSON), &l.Photos)
 }
 
-// AddLater puts a card or pasted recipe on the list, to be read first at next.
+// AddLater puts a card or pasted recipe on the list, to be read first at next. One that comes with its draft
+// is ready to check from the start, so the reader never takes it for one still to read.
 func (s *Store) AddLater(l Later, next time.Time, keep time.Duration) (int64, error) {
 	photos, _ := json.Marshal(l.Photos)
 	if l.Photos == nil {
 		photos = []byte("[]")
 	}
-	res, err := s.DB.Exec(`INSERT INTO later (kind, area, photos, text, source, next_try, give_up, user_id, added_by)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, l.Kind, l.Area, string(photos), l.Text, l.Source,
+	status := "waiting"
+	if l.Draft != "" {
+		status = "ready"
+	}
+	res, err := s.DB.Exec(`INSERT INTO later (kind, area, photos, text, source, status, title, draft, next_try, give_up, user_id, added_by)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, l.Kind, l.Area, string(photos), l.Text, l.Source, status, l.Title, l.Draft,
 		next.UTC().Format(time.RFC3339), next.Add(keep).UTC().Format(time.RFC3339), l.UserID, l.AddedBy)
 	if err != nil {
 		return 0, err
 	}
 	return res.LastInsertId()
+}
+
+// SameLater is the person's card with exactly this text that hasn't failed, or 0.
+func (s *Store) SameLater(userID int64, text string) (id int64) {
+	_ = s.DB.Get(&id, `SELECT id FROM later WHERE user_id = ? AND text = ? AND text != '' AND status != 'failed' LIMIT 1`, userID, text)
+	return
 }
 
 // Laters lists everything on the list, oldest first.

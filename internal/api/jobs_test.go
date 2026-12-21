@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -115,4 +116,30 @@ func TestReadAgainAsJob(t *testing.T) {
 		time.Sleep(100 * time.Millisecond)
 	}
 	t.Fatal("never finished")
+}
+
+// A crash while reading answers the page that is waiting; it never takes the server down.
+func TestBackgroundCrashIsAnswered(t *testing.T) {
+	c, srv := setup(t)
+	ts := httptest.NewServer(srv.Auth.RequireUser(srv.inBackground(func(http.ResponseWriter, *http.Request) { panic("boom") }, nil)))
+	defer ts.Close()
+	req, _ := http.NewRequest("POST", ts.URL, strings.NewReader("{}"))
+	req.Header.Set("X-RecipeBank-Job", "1")
+	res, err := c.http.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var job struct{ Job string }
+	_ = json.NewDecoder(res.Body).Decode(&job)
+	res.Body.Close()
+	for i := 0; i < 100; i++ {
+		if code := c.do("GET", "/api/jobs/"+job.Job, nil, nil); code != http.StatusAccepted {
+			if code != http.StatusInternalServerError {
+				t.Fatalf("answer: %d", code)
+			}
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatal("still \"reading\" after a crash")
 }

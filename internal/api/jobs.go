@@ -13,6 +13,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/zachcurry13/recipebank/internal/auth"
 	"github.com/zachcurry13/recipebank/internal/recipe"
+	"github.com/zachcurry13/recipebank/internal/safe"
 	"github.com/zachcurry13/recipebank/internal/store"
 )
 
@@ -65,10 +66,13 @@ func (s *Server) inBackground(h http.HandlerFunc, abandoned func(u *store.User, 
 		id := auth.RandomToken(12)
 		j := &job{user: u.ID, seen: time.Now()}
 		s.jobs.put(id, j)
-		go func() {
+		safe.Go("a reading", func() {
 			defer cancel()
 			rec := httptest.NewRecorder()
-			h(rec, r2)
+			if safe.Run("a reading", func() error { h(rec, r2); return nil }) != nil {
+				rec = httptest.NewRecorder() // the page still asks "done yet?" and needs an answer
+				writeErr(rec, http.StatusInternalServerError, "RecipeBank ran into a problem reading that. Please report a bug (More menu).")
+			}
 			s.jobs.mu.Lock()
 			j.done, j.code, j.body, j.finished = true, rec.Code, rec.Body.Bytes(), time.Now()
 			left := time.Since(j.seen) > jobGone
@@ -79,7 +83,7 @@ func (s *Server) inBackground(h http.HandlerFunc, abandoned func(u *store.User, 
 				j.code, j.body = http.StatusGone, []byte(`{"error":"It was read while you were away: it's under Read later on the Add page.","kept_later":true}`)
 				s.jobs.mu.Unlock()
 			}
-		}()
+		})
 		writeJSON(w, http.StatusAccepted, map[string]string{"job": id})
 	}
 }

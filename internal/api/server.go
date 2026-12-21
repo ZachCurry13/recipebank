@@ -6,7 +6,6 @@ import (
 	"io/fs"
 	"net/http"
 	"sync"
-	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -48,8 +47,9 @@ type Server struct {
 	shareTmpl   *template.Template
 	timers      push.Timers // cook-mode timers that buzz the phone
 	logins      *loginLimiter
-	keyTries    *loginLimiter // requests with a key, per address
-	keySends    *loginLimiter // photo sends, per person
+	keyTries    *loginLimiter // wrong agent keys, per address
+	keyUses     *loginLimiter // requests with a right one, per person
+	keySends    *loginLimiter // recipes sent with one, per person
 	guestWrites *loginLimiter // changes through events' guest links, per address
 	semMu       sync.Mutex    // "Search by meaning": the last indexing error, and recent searches' vectors
 	semErr      string
@@ -70,7 +70,7 @@ type Server struct {
 
 func (s *Server) Router() http.Handler {
 	s.logins = newLoginLimiter()
-	s.keyTries, s.keySends = newKeyLimiter(60, 5*time.Minute), newKeyLimiter(keysPerHour, time.Hour)
+	s.keyTries, s.keyUses, s.keySends = newRateLimiter(60, 5*60), newRateLimiter(300, 5*60), newRateLimiter(keysPerHour, 60*60)
 	s.guestWrites = newRateLimiter(40, 10*60)
 	s.tvNew = newRateLimiter(20, 10*60)
 	s.tvTries = newRateLimiter(15, 10*60)
@@ -104,7 +104,7 @@ func (s *Server) Router() http.Handler {
 	r := chi.NewRouter()
 	r.Use(realIP(s.Cfg.TrustProxy))
 	r.Use(middleware.Recoverer)
-	r.Use(hideMCPKey)
+	r.Use(hideLinks)
 	r.Use(middleware.Logger)
 	r.Use(activity)
 	r.Use(securityHeaders)
@@ -113,15 +113,15 @@ func (s *Server) Router() http.Handler {
 	r.Get("/share", s.handleShare)         // the phone's share menu; the app asks to sign in if needed
 	r.Get("/s/{token}", s.handleSharePage) // a shared recipe, no sign-in
 	r.Get("/s/{token}/photo", s.handleSharePhoto)
-	r.Get("/tv", s.handleTVPage)                // the kitchen screen, no sign-in
-	r.Get("/e/{token}", s.handleGuestPage)      // an event's guest page, no sign-in
-	r.Get("/cal/{token}", s.handleCalendarFeed) // the meal plan for a calendar app, no sign-in
-	r.Get("/bug/{token}", s.handleBugPage)      // a bug report, no sign-in, 30 days
-	r.Get("/connect/rules", s.handleConnectRules)
+	r.Get("/tv", s.handleTVPage)                  // the kitchen screen, no sign-in
+	r.Get("/e/{token}", s.handleGuestPage)        // an event's guest page, no sign-in
+	r.Get("/cal/{token}", s.handleCalendarFeed)   // the meal plan for a calendar app, no sign-in
+	r.Get("/bug/{token}", s.handleBugPage)        // a bug report, no sign-in, 30 days
+	r.Get("/connect/rules", s.handleConnectRules) // an assistant's key adds recipes to Read later (see connect_handlers.go)
 	r.Post("/connect/text", s.handleConnectText)
 	r.Post("/connect/recipe", s.handleConnectRecipe)
 	r.Post("/connect/photos", s.handleConnectPhotos)
-	r.Post("/mcp/{key}", s.handleMCP)       // the connector for AI apps (see mcp.go) // an assistant's key adds photos to Read later (see connect_handlers.go)
+	r.Post("/mcp/{key}", s.handleMCP)       // the same as a connector for AI apps (see mcp.go)
 	r.Get("/bugs/{token}", s.handleBugList) // every bug report, through the one list link
 	r.Get("/bugs/{token}/{id}", s.handleBugListOne)
 	r.Delete("/bugs/{token}/{id}", s.handleBugListDelete) // a resolved report

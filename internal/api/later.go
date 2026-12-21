@@ -13,6 +13,7 @@ import (
 	"github.com/zachcurry13/recipebank/internal/llm"
 	"github.com/zachcurry13/recipebank/internal/push"
 	"github.com/zachcurry13/recipebank/internal/recipe"
+	"github.com/zachcurry13/recipebank/internal/safe"
 	"github.com/zachcurry13/recipebank/internal/safety"
 	"github.com/zachcurry13/recipebank/internal/store"
 )
@@ -204,14 +205,19 @@ func (s *Server) readNextLater(ctx context.Context, now time.Time) bool {
 	}
 	rctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
 	defer cancel()
-	rc, err := s.readLaterItem(rctx, l)
+	var rc recipe.Recipe
+	err = safe.Run("reading a card for later", func() (err error) { // a crash on one card fails that card, not the server
+		if rc, err = s.readLaterItem(rctx, l); err == nil {
+			if l.Area == recipe.AreaHome {
+				rc.Area = recipe.AreaHome
+			}
+			rc.Clean()
+		}
+		return err
+	})
 	waiting := llm.Temporary(err) || errors.Is(err, llm.ErrNoAI)
 	switch {
 	case err == nil:
-		if l.Area == recipe.AreaHome {
-			rc.Area = recipe.AreaHome
-		}
-		rc.Clean()
 		draft, _ := json.Marshal(rc)
 		_ = s.Store.LaterRead(l.ID, rc.Title, string(draft))
 		s.Push.Notify("ready", l.UserID, push.Message{Title: "📥 Ready to check",
@@ -234,6 +240,9 @@ func (s *Server) readLaterItem(ctx context.Context, l store.Later) (recipe.Recip
 	if l.Kind == "text" {
 		rc, err := s.askText(ctx, l.Text)
 		rc.SourceKind = "text"
+		if l.Source == assistantSource { // the assistant may have misread the card it copied
+			rc.ReadBy, rc.NeedsReview = assistant, true
+		}
 		return rc, err
 	}
 	var images []llm.Image
@@ -274,18 +283,19 @@ func (s *Server) keepReading(u *store.User, area string, photos []string, rc rec
 	if area == recipe.AreaHome {
 		l.Area = recipe.AreaHome
 	}
-	id, err := s.Store.AddLater(l, time.Now().Add(laterWait(0)), laterKeep)
-	if err != nil || readErr != nil {
+	if readErr == nil {
+		rc.SourceKind, rc.SourcePhotos, rc.Area = "photo", photos, l.Area
+		if len(safety.CrossCheck(&rc)) > 0 {
+			rc.NeedsReview = true
+		}
+		rc.Clean()
+		draft, _ := json.Marshal(rc)
+		l.Title, l.Draft = rc.Title, string(draft)
+	}
+	if _, err := s.Store.AddLater(l, time.Now().Add(laterWait(0)), laterKeep); err != nil || readErr != nil {
 		s.wakeLater()
 		return err == nil
 	}
-	rc.SourceKind, rc.SourcePhotos, rc.Area = "photo", photos, l.Area
-	if len(safety.CrossCheck(&rc)) > 0 {
-		rc.NeedsReview = true
-	}
-	rc.Clean()
-	draft, _ := json.Marshal(rc)
-	_ = s.Store.LaterRead(id, rc.Title, string(draft))
 	s.Push.Notify("ready", u.ID, push.Message{Title: "📥 Ready to check",
 		Body: rc.Title + " was read. Check it and save it.", URL: "/#/add", Tag: "ready"})
 	return true

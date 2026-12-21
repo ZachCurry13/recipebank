@@ -366,7 +366,7 @@ CREATE TABLE IF NOT EXISTS invites (
     expires_at TEXT NOT NULL
 );
 
--- A person's key for an outside assistant: it can only add photos to Read later (only the key's hash is kept).
+-- A person's key for an outside assistant: it can only add recipes to Read later (only the key's hash is kept).
 CREATE TABLE IF NOT EXISTS api_keys (
     user_id      INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     token_hash   TEXT NOT NULL UNIQUE,

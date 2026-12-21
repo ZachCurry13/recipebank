@@ -1,12 +1,17 @@
 package store
 
-import "time"
+import (
+	"database/sql"
+	"errors"
+	"time"
+)
 
 // APIKey says whether a person has a key for an outside assistant, never the key itself.
 type APIKey struct {
-	Has      bool   `json:"has"`
-	Created  string `json:"created,omitempty"`
-	LastUsed string `json:"last_used,omitempty"`
+	Has       bool
+	Created   string `db:"created_at"`
+	LastUsed  string `db:"last_used_at"`
+	Connector int    `db:"connector"` // the version of the connector its assistant last fetched; 0 = not used as a connector
 }
 
 // SetAPIKey gives the user this key; an older key of theirs stops working.
@@ -27,14 +32,25 @@ func (s *Store) UserByAPIKey(token string) (*User, error) {
 }
 
 func (s *Store) APIKeyInfo(userID int64) (APIKey, error) {
-	var k struct {
-		Created  string `db:"created_at"`
-		LastUsed string `db:"last_used_at"`
-	}
-	if err := s.DB.Get(&k, `SELECT created_at, last_used_at FROM api_keys WHERE user_id = ?`, userID); err != nil {
+	k := APIKey{Has: true}
+	err := s.DB.Get(&k, `SELECT created_at, last_used_at, connector FROM api_keys WHERE user_id = ?`, userID)
+	if errors.Is(err, sql.ErrNoRows) {
 		return APIKey{}, nil // none yet
 	}
-	return APIKey{Has: true, Created: k.Created, LastUsed: k.LastUsed}, nil
+	return k, err
+}
+
+// ConnectorListed notes that the person's assistant fetched version v of the connector's tools.
+func (s *Store) ConnectorListed(userID int64, v int) {
+	_, _ = s.DB.Exec(`UPDATE api_keys SET connector = ? WHERE user_id = ?`, v, userID)
+}
+
+// ConnectorUsed is the version the person's assistant last fetched. One that uses the connector without having
+// fetched it since versions are counted has an older copy (1).
+func (s *Store) ConnectorUsed(userID int64) (v int) {
+	_, _ = s.DB.Exec(`UPDATE api_keys SET connector = 1 WHERE user_id = ? AND connector = 0`, userID)
+	_ = s.DB.Get(&v, `SELECT connector FROM api_keys WHERE user_id = ?`, userID)
+	return
 }
 
 func (s *Store) RevokeAPIKey(userID int64) error {

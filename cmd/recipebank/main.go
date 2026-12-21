@@ -21,6 +21,7 @@ import (
 	"github.com/zachcurry13/recipebank/internal/config"
 	"github.com/zachcurry13/recipebank/internal/db"
 	"github.com/zachcurry13/recipebank/internal/files"
+	"github.com/zachcurry13/recipebank/internal/safe"
 	"github.com/zachcurry13/recipebank/internal/store"
 	"github.com/zachcurry13/recipebank/internal/tunnel"
 	"github.com/zachcurry13/recipebank/internal/version"
@@ -115,8 +116,11 @@ func housekeeping(ctx context.Context, st *store.Store, srv *api.Server) {
 	t := time.NewTicker(6 * time.Hour)
 	defer t.Stop()
 	for {
-		_ = st.PurgeExpiredSessions()
-		srv.CleanPhotos()
+		_ = safe.Run("housekeeping", func() error {
+			_ = st.PurgeExpiredSessions()
+			srv.CleanPhotos()
+			return nil
+		})
 		select {
 		case <-ctx.Done():
 			return

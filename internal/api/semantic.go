@@ -11,6 +11,7 @@ import (
 
 	"github.com/zachcurry13/recipebank/internal/llm"
 	"github.com/zachcurry13/recipebank/internal/recipe"
+	"github.com/zachcurry13/recipebank/internal/safe"
 	"github.com/zachcurry13/recipebank/internal/store"
 )
 
@@ -69,7 +70,7 @@ func (s *Server) IndexMeaning(ctx context.Context) {
 	t := time.NewTicker(2 * time.Minute)
 	defer t.Stop()
 	for {
-		s.indexRecipes(ctx)
+		_ = safe.Run("search by meaning", func() error { s.indexRecipes(ctx); return nil })
 		select {
 		case <-ctx.Done():
 			return

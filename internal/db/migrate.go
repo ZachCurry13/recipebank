@@ -23,6 +23,7 @@ func migrate(d *sqlx.DB) error {
 		{"users", "menu_order", "TEXT NOT NULL DEFAULT ''"},      // the person's order of menu pages; '' = the usual
 		{"event_dishes", "contains", "TEXT NOT NULL DEFAULT ''"}, // allergens a dish without a recipe has, as its cook says
 		{"event_dishes", "guest_id", "INTEGER REFERENCES event_guests(id) ON DELETE CASCADE"},
+		{"api_keys", "connector", "INTEGER NOT NULL DEFAULT 0"}, // version of the connector the assistant last fetched; 0 = none
 	} {
 		if err := addColumn(d, c.table, c.column, c.def); err != nil {
 			return err

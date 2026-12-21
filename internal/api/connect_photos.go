@@ -36,7 +36,8 @@ func (s *Server) handleConnectPhotos(w http.ResponseWriter, r *http.Request) {
 		}
 		names = append(names, name)
 	}
-	s.keepForLater(w, u, store.Later{Kind: "photo", Photos: names}, area)
+	id, err := s.queueLater(u, store.Later{Kind: "photo", Photos: names}, area)
+	connectAnswer(w, id, "", err)
 }
 
 // connectPhotos reads the photos out of either kind of request.
@@ -45,6 +46,7 @@ func connectPhotos(r *http.Request) (datas [][]byte, area string, err error) {
 		if err = r.ParseMultipartForm(8 << 20); err != nil {
 			return nil, "", err
 		}
+		defer r.MultipartForm.RemoveAll() // Go only clears big uploads' temp files on the request it started with, not on a router's copy
 		for _, h := range r.MultipartForm.File["photo"] {
 			f, err := h.Open()
 			if err != nil {

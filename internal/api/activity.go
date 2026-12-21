@@ -40,6 +40,18 @@ func scrubPath(p string) string {
 	return strings.Join(parts, "/")
 }
 
+// hideLinks keeps keys and private links (/mcp/…, /cal/…, /bugs/…) and what was searched or shared (?…) out of the
+// server's request log: whoever reads a log could use them. The router still sees the real address.
+func hideLinks(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r2 := *r
+		if r2.RequestURI = scrubPath(r.URL.Path); r.URL.RawQuery != "" {
+			r2.RequestURI += "?…"
+		}
+		next.ServeHTTP(w, &r2)
+	})
+}
+
 // activity records each API request (and, for changes, what was sent and
 // answered) in the activity log that bug reports show. Sign-in bodies and
 // photo uploads are not recorded; secrets are hidden (see applog.Redact).

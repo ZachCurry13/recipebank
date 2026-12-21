@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/zachcurry13/recipebank/internal/push"
+	"github.com/zachcurry13/recipebank/internal/safe"
 	"github.com/zachcurry13/recipebank/internal/safety"
 	"github.com/zachcurry13/recipebank/internal/store"
 )
@@ -18,8 +19,11 @@ func (s *Server) Reminders(ctx context.Context) {
 	t := time.NewTicker(time.Minute)
 	defer t.Stop()
 	for {
-		s.remindIfDue(time.Now())
-		s.notifyUpdate() // asks GitHub at most every few hours
+		_ = safe.Run("reminders", func() error {
+			s.remindIfDue(time.Now())
+			s.notifyUpdate() // asks GitHub at most every few hours
+			return nil
+		})
 		select {
 		case <-ctx.Done():
 			return

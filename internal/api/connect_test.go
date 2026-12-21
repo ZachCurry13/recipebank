@@ -6,6 +6,7 @@ import (
 	"io"
 	"mime/multipart"
 	"net/http"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -38,7 +39,7 @@ func sendTo(t *testing.T, base, path, key, ctype string, body []byte) int {
 	return res.StatusCode
 }
 
-// A key can only add photos to Read later; a replaced or revoked key stops working.
+// A key can only add recipes to Read later; a replaced or revoked key stops working.
 func TestConnectKey(t *testing.T) {
 	c, _ := setup(t)
 	var k struct{ Key string }
@@ -133,6 +134,28 @@ func TestConnectKey(t *testing.T) {
 	c.do("DELETE", "/api/apikey", nil, nil)
 	if code := sendKey(t, c.base, k2.Key, "application/json", js); code != 401 {
 		t.Fatalf("the revoked key still works: %d", code)
+	}
+}
+
+// Big uploads are parked in temporary files; none may stay behind.
+func TestConnectPhotosLeaveNothingBehind(t *testing.T) {
+	tmp := t.TempDir()
+	t.Setenv("TMPDIR", tmp)
+	c, _ := setup(t)
+	var k struct{ Key string }
+	c.do("POST", "/api/apikey", nil, &k)
+	var form bytes.Buffer
+	w := multipart.NewWriter(&form)
+	for i := 0; i < 3; i++ {
+		fw, _ := w.CreateFormFile("photo", "card.png")
+		fw.Write(append(append([]byte{}, png...), make([]byte, 5<<20)...))
+	}
+	w.Close()
+	if code := sendKey(t, c.base, k.Key, w.FormDataContentType(), form.Bytes()); code != 202 {
+		t.Fatalf("send: %d", code)
+	}
+	if left, _ := filepath.Glob(filepath.Join(tmp, "multipart-*")); len(left) != 0 {
+		t.Errorf("left behind: %v", left)
 	}
 }
 

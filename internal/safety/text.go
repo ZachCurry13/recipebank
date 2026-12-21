@@ -27,6 +27,9 @@ func words(s string) []string {
 	return out
 }
 
+// WordsOf is a text's words as the lists see them: lower case, no accents, singular.
+func WordsOf(s string) []string { return words(s) }
+
 // singular is a rough plural remover, applied the same way to recipes and
 // word lists so both sides agree.
 func singular(w string) string {
