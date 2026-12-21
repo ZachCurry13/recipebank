@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.11.3] - 2026-12-20
+
+### 🤖 Agent connection
+- **For assistants that can't connect.** Gemini and many free chat apps can't contact outside websites, so the key can't work with them. The Agent connection screen now has a second prompt for them, with no key and no address in it. It makes the assistant write the recipe in a plain layout, which you then share to RecipeBank (or paste into Add → Paste text) and check before saving.
+
 ## [0.11.2] - 2026-12-20
 
 ### 🤖 Agent connection

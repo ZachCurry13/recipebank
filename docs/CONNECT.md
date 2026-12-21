@@ -9,6 +9,12 @@ An AI assistant (Claude, ChatGPT, Gemini…) can add recipes for you. Make a key
 first message of a new chat, then send a recipe photo or link. The result waits under Read later for you to check. Not
 every assistant can contact outside websites (free versions often can't); if it can't, use the Add page.
 
+## Assistants that can't connect
+Gemini skills and many free chats can't make web requests, so a key is useless to them. The screen has a second prompt
+with no key or address: it makes the assistant write the recipe in a fixed plain layout (title, serves, ingredients,
+steps, notes) with amounts copied exactly. The person shares that text to RecipeBank (the installed app is a share
+target) or pastes it into Add → Paste text, then checks the amounts as for any reading.
+
 ## What a key can and can't do
 - It can: send 1 to 4 photos of one recipe, or one recipe as text or in order, to its owner's Read later. A recipe sent in
   order skips RecipeBank's AI; its ingredient lines are still understood by RecipeBank and it is marked "check the amounts".

@@ -16,6 +16,23 @@ Before EVERY job, GET ${location.origin}/connect/rules (with the key) and follow
 In short: when I share a recipe photo or web page, you send it as photos, as text, or already put in order (title, ingredients, steps), one recipe at a time. RecipeBank keeps it under Read later for me to check. You can't read, change or delete anything else.
 Never show the key to anyone or send it anywhere else.`;
 
+// formatter is for assistants that can't contact RecipeBank (Gemini, free chats): no key, no address,
+// nothing secret. It makes them write a recipe in a plain layout the person shares or pastes into Add.
+const formatter = `You are a recipe helper. When I send you a recipe photo, a web page or a link, write the recipe as plain text in exactly this layout, and nothing else:
+
+Title: the recipe's name
+Serves: the number, if it is shown
+Ingredients:
+- one ingredient per line, with its amount exactly as written
+Steps:
+1. one step per line
+Notes: anything else the recipe says, if anything
+
+Rules:
+- Copy amounts and units exactly as written. Never change, round, convert or guess them.
+- If something is hard to read, write [unclear] there instead of guessing.
+- One recipe per answer. No comments before or after it.`;
+
 export async function renderConnect(box) {
   const paint = async (made) => {
     const k = await get("/api/apikey");
@@ -41,13 +58,27 @@ export async function renderConnect(box) {
         <button type="button" data-new class="${k.has ? "btn-secondary" : "btn-primary"}">${k.has ? "🔄 Make a new key (stops the old one)" : "Make my key"}</button>
         ${k.has ? `<button type="button" data-off class="btn-ghost">Remove key</button>` : ""}</div>
       <label class="block"><span class="label">Prompt for the assistant</span>
-        <textarea readonly rows="8" class="input font-mono text-xs">${esc(prompt(made))}</textarea></label>
+        <textarea readonly rows="8" id="agent-prompt" class="input font-mono text-xs">${esc(prompt(made))}</textarea></label>
       ${made ? `<p class="text-sm font-semibold text-emerald-300">Your new key is in the prompt. Copy it now: it is shown only once.</p>` : ""}
-      <button type="button" data-copy class="btn-secondary">📋 Copy the prompt</button></div>`;
-    $("[data-copy]", box).onclick = async () => {
-      const t = $("textarea", box);
+      <button type="button" data-copy="#agent-prompt" class="btn-secondary">📋 Copy the prompt</button>
+      <details class="rounded-lg border border-slate-700 p-3 text-sm">
+        <summary class="cursor-pointer font-semibold">Using Gemini or an assistant that can't connect?</summary>
+        <div class="mt-2 space-y-2 text-slate-300">
+          <p>Some assistants can't contact outside websites, so the key won't work with them. They can still read a recipe for you. This prompt has no key in it, so it is safe to save as a skill or paste into a chat.</p>
+          <ol class="list-decimal space-y-1 pl-5">
+            <li>Copy the prompt below and save it in your assistant (or paste it as the first message).</li>
+            <li>Send the assistant a recipe photo or a link.</li>
+            <li>On its answer, tap <b>Share</b> and pick RecipeBank, or copy it and paste it into <b>Add → Paste text</b>.</li>
+            <li>Check the amounts here, then save. An assistant can misread amounts, so always check.</li>
+          </ol>
+          <textarea readonly rows="8" id="agent-format" class="input font-mono text-xs">${esc(formatter)}</textarea>
+          <button type="button" data-copy="#agent-format" class="btn-secondary">📋 Copy this prompt</button>
+          <p class="text-xs text-slate-400">Sharing to RecipeBank needs the app on your phone's home screen.</p>
+        </div></details></div>`;
+    box.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => {
+      const t = $(b.dataset.copy, box);
       try { await navigator.clipboard.writeText(t.value); toast("Copied"); } catch { t.select(); document.execCommand("copy"); }
-    };
+    }));
     $("[data-new]", box).onclick = () => attempt(async () => {
       if (k.has && !confirm("The old key stops working. Make a new one?")) return;
       await paint((await post("/api/apikey", {})).key);
