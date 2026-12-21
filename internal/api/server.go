@@ -104,6 +104,7 @@ func (s *Server) Router() http.Handler {
 	r := chi.NewRouter()
 	r.Use(realIP(s.Cfg.TrustProxy))
 	r.Use(middleware.Recoverer)
+	r.Use(hideMCPKey)
 	r.Use(middleware.Logger)
 	r.Use(activity)
 	r.Use(securityHeaders)
@@ -119,8 +120,9 @@ func (s *Server) Router() http.Handler {
 	r.Get("/connect/rules", s.handleConnectRules)
 	r.Post("/connect/text", s.handleConnectText)
 	r.Post("/connect/recipe", s.handleConnectRecipe)
-	r.Post("/connect/photos", s.handleConnectPhotos) // an assistant's key adds photos to Read later (see connect_handlers.go)
-	r.Get("/bugs/{token}", s.handleBugList)          // every bug report, through the one list link
+	r.Post("/connect/photos", s.handleConnectPhotos)
+	r.Post("/mcp/{key}", s.handleMCP)       // the connector for AI apps (see mcp.go) // an assistant's key adds photos to Read later (see connect_handlers.go)
+	r.Get("/bugs/{token}", s.handleBugList) // every bug report, through the one list link
 	r.Get("/bugs/{token}/{id}", s.handleBugListOne)
 	r.Delete("/bugs/{token}/{id}", s.handleBugListDelete) // a resolved report
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0] - 2026-12-20
+
+### 🔌 A connector for AI apps
+- **Connector address.** Some AI apps (Gemini, ChatGPT, Claude's chat) can't send a web request with a key, but can add a custom connector or custom app by address. Me → Agent connection now also shows a connector address when you make a key. It has two tools: send a recipe already put in order, or send the text. Both wait under **Read later** for you to check, as before, and the key can do nothing else.
+- **Private address.** The key is inside the connector address, so keep it private; the address is kept out of the server's request log. Making a new key stops the old address.
+- **Not tried in a real app yet.** The steps shown for each app come from their help pages. Gemini wants its custom apps added on a computer (US, 18+, English, personal account); if an app asks for a sign-in, tell me.
+
 ## [0.11.3] - 2026-12-20
 
 ### 🤖 Agent connection

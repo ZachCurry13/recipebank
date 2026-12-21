@@ -15,6 +15,12 @@ with no key or address: it makes the assistant write the recipe in a fixed plain
 steps, notes) with amounts copied exactly. The person shares that text to RecipeBank (the installed app is a share
 target) or pastes it into Add → Paste text, then checks the amounts as for any reading.
 
+## The connector (AI apps that add custom connectors)
+`POST /mcp/<key>` speaks MCP (JSON-RPC over HTTP: initialize, ping, tools/list, tools/call) with two tools,
+`add_recipe` and `add_recipe_text`, which do what `/connect/recipe` and `/connect/text` do, with the same limits. The
+key is in the address because the AI apps offer only "no sign-in" or OAuth; the request log shows `/mcp/(key hidden)`.
+Anyone with the address can add cards as that person, so it is as private as the key. Not tried in a real app yet.
+
 ## What a key can and can't do
 - It can: send 1 to 4 photos of one recipe, or one recipe as text or in order, to its owner's Read later. A recipe sent in
   order skips RecipeBank's AI; its ingredient lines are still understood by RecipeBank and it is marked "check the amounts".

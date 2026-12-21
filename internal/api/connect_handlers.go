@@ -1,15 +1,13 @@
 package api
 
 import (
-	"encoding/base64"
 	"encoding/json"
-	"github.com/zachcurry13/recipebank/internal/push"
-	"io"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/zachcurry13/recipebank/internal/auth"
+	"github.com/zachcurry13/recipebank/internal/push"
 	"github.com/zachcurry13/recipebank/internal/recipe"
 	"github.com/zachcurry13/recipebank/internal/store"
 )
@@ -92,15 +90,22 @@ func (s *Server) connectUser(w http.ResponseWriter, r *http.Request) (*store.Use
 	if !ok {
 		return nil, false
 	}
-	if !s.keySends.allow(u.Username) {
-		connectErr(w, http.StatusTooManyRequests, "too many sends this hour; try again later")
-		return nil, false
-	}
-	if n, err := s.Store.LatersOf(u.ID); err != nil || n >= laterMax {
-		connectErr(w, http.StatusConflict, "Read later is full; check and save or delete some first")
+	if code, msg := s.connectLimits(u); code != 0 {
+		connectErr(w, code, msg)
 		return nil, false
 	}
 	return u, true
+}
+
+// connectLimits says why a send must wait (code 0 = fine).
+func (s *Server) connectLimits(u *store.User) (int, string) {
+	if !s.keySends.allow(u.Username) {
+		return http.StatusTooManyRequests, "too many sends this hour; try again later"
+	}
+	if n, err := s.Store.LatersOf(u.ID); err != nil || n >= laterMax {
+		return http.StatusConflict, "Read later is full; check and save or delete some first"
+	}
+	return 0, ""
 }
 
 // keyUser finds who the key belongs to.
@@ -122,18 +127,25 @@ func (s *Server) keyUser(w http.ResponseWriter, r *http.Request) (*store.User, b
 	return u, true
 }
 
-// keepForLater puts a card in the person's Read later, to be read at once.
-func (s *Server) keepForLater(w http.ResponseWriter, u *store.User, l store.Later, area string) {
+// queueLater puts a card in the person's Read later, to be read at once.
+func (s *Server) queueLater(u *store.User, l store.Later, area string) (int64, error) {
 	l.Area, l.UserID, l.AddedBy = recipe.AreaKitchen, u.ID, u.Username
 	if area == recipe.AreaHome {
 		l.Area = recipe.AreaHome
 	}
 	id, err := s.Store.AddLater(l, time.Now(), laterKeep)
+	if err == nil {
+		s.wakeLater()
+	}
+	return id, err
+}
+
+func (s *Server) keepForLater(w http.ResponseWriter, u *store.User, l store.Later, area string) {
+	id, err := s.queueLater(u, l, area)
 	if err != nil {
 		writeStoreErr(w, err)
 		return
 	}
-	s.wakeLater()
 	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "id": id, "rules": "GET /connect/rules",
 		"message": "Received. It is being read and will wait under Read later in RecipeBank until its owner checks and saves it."})
 }
@@ -155,25 +167,18 @@ func (s *Server) handleConnectText(w http.ResponseWriter, r *http.Request) {
 	s.keepForLater(w, u, store.Later{Kind: "text", Text: body.Text}, body.Area)
 }
 
-// handleConnectRecipe (key, no cookie) takes a recipe the assistant has already put in order:
-// JSON {title, area, servings, ingredients: ["2 cups flour"], steps: ["…"], …}. RecipeBank understands
-// the ingredient lines itself and keeps it under Read later, marked for checking like any reading.
-func (s *Server) handleConnectRecipe(w http.ResponseWriter, r *http.Request) {
-	u, ok := s.connectUser(w, r)
-	if !ok {
-		return
-	}
-	var b struct {
-		Title, Summary, Notes, Course, Cuisine, Area string
-		Servings                                     float64
-		PrepMin                                      int    `json:"prep_min"`
-		CookMin                                      int    `json:"cook_min"`
-		SourceURL                                    string `json:"source_url"`
-		Ingredients, Steps                           []string
-	}
-	if !readJSON(w, r, &b, 200<<10) {
-		return
-	}
+// connectRecipe is a recipe an assistant has already put in order.
+type connectRecipe struct {
+	Title, Summary, Notes, Course, Cuisine, Area string
+	Servings                                     float64
+	PrepMin                                      int    `json:"prep_min"`
+	CookMin                                      int    `json:"cook_min"`
+	SourceURL                                    string `json:"source_url"`
+	Ingredients, Steps                           []string
+}
+
+// addConnectRecipe keeps it under Read later, ready and marked for checking; bad is why it was refused.
+func (s *Server) addConnectRecipe(u *store.User, b connectRecipe) (id int64, bad string, err error) {
 	rc := recipe.Recipe{Title: strings.TrimSpace(b.Title), Summary: b.Summary, Notes: b.Notes, Course: b.Course, Cuisine: b.Cuisine,
 		Servings: b.Servings, PrepMin: b.PrepMin, CookMin: b.CookMin, Heat: -1, SourceKind: "text", SourceURL: b.SourceURL,
 		SourceNote: "Sent by an assistant", Area: recipe.AreaKitchen, NeedsReview: true}
@@ -191,90 +196,39 @@ func (s *Server) handleConnectRecipe(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if rc.Title == "" || len(rc.Ingredients) == 0 || len(rc.Steps) == 0 {
-		connectErr(w, http.StatusBadRequest, "a recipe needs a title, ingredients (a list of lines) and steps (a list)")
-		return
+		return 0, "a recipe needs a title, ingredients (a list of lines) and steps (a list)", nil
 	}
 	rc.Clean()
 	draft, _ := json.Marshal(rc)
-	id, err := s.Store.AddLater(store.Later{Kind: "text", Text: strings.Join(b.Ingredients, "\n"), Area: rc.Area, UserID: u.ID, AddedBy: u.Username},
+	id, err = s.Store.AddLater(store.Later{Kind: "text", Text: strings.Join(b.Ingredients, "\n"), Area: rc.Area, UserID: u.ID, AddedBy: u.Username},
 		time.Now(), laterKeep)
 	if err == nil {
 		err = s.Store.LaterRead(id, rc.Title, string(draft))
 	}
-	if err != nil {
-		writeStoreErr(w, err)
-		return
+	if err == nil {
+		s.Push.Notify("ready", u.ID, push.Message{Title: "📥 Ready to check", Body: rc.Title + " was sent. Check it and save it.", URL: "/#/add", Tag: "ready"})
 	}
-	s.Push.Notify("ready", u.ID, push.Message{Title: "📥 Ready to check", Body: rc.Title + " was sent. Check it and save it.", URL: "/#/add", Tag: "ready"})
-	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "id": id, "rules": "GET /connect/rules", "message": "Received. It is under Read later for its owner to check and save."})
+	return id, "", err
 }
 
-// handleConnectPhotos (key, no cookie) takes 1 to 4 photos of one recipe, as multipart files
-// named "photo" or JSON {"photos": ["data:image/jpeg;base64,…"], "area": "kitchen"}.
-func (s *Server) handleConnectPhotos(w http.ResponseWriter, r *http.Request) {
+// handleConnectRecipe (key, no cookie) takes a recipe the assistant has already put in order:
+// JSON {title, area, servings, ingredients: ["2 cups flour"], steps: ["…"], …}.
+func (s *Server) handleConnectRecipe(w http.ResponseWriter, r *http.Request) {
 	u, ok := s.connectUser(w, r)
 	if !ok {
 		return
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, 40<<20)
-	datas, area, err := connectPhotos(r)
-	if err != nil {
-		connectErr(w, http.StatusBadRequest, err.Error())
+	var b connectRecipe
+	if !readJSON(w, r, &b, 200<<10) {
 		return
 	}
-	if len(datas) == 0 || len(datas) > 4 {
-		connectErr(w, http.StatusBadRequest, "send 1 to 4 photos of one recipe")
-		return
+	id, bad, err := s.addConnectRecipe(u, b)
+	switch {
+	case bad != "":
+		connectErr(w, http.StatusBadRequest, bad)
+	case err != nil:
+		writeStoreErr(w, err)
+	default:
+		writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "id": id, "rules": "GET /connect/rules", "message": "Received. It is under Read later for its owner to check and save."})
 	}
-	var names []string
-	for _, d := range datas {
-		name, err := s.savePhoto(d)
-		if err != nil {
-			connectErr(w, http.StatusBadRequest, err.Error())
-			return
-		}
-		names = append(names, name)
-	}
-	s.keepForLater(w, u, store.Later{Kind: "photo", Photos: names}, area)
-}
-
-// connectPhotos reads the photos out of either kind of request.
-func connectPhotos(r *http.Request) (datas [][]byte, area string, err error) {
-	if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
-		if err = r.ParseMultipartForm(8 << 20); err != nil {
-			return nil, "", err
-		}
-		for _, h := range r.MultipartForm.File["photo"] {
-			f, err := h.Open()
-			if err != nil {
-				return nil, "", err
-			}
-			b, err := io.ReadAll(io.LimitReader(f, maxPhoto+1))
-			f.Close()
-			if err != nil {
-				return nil, "", err
-			}
-			datas = append(datas, b)
-		}
-		return datas, r.FormValue("area"), nil
-	}
-	var body struct {
-		Photos []string `json:"photos"`
-		Area   string   `json:"area"`
-	}
-	if err = json.NewDecoder(r.Body).Decode(&body); err != nil {
-		return nil, "", err
-	}
-	for _, p := range body.Photos {
-		_, b64, _ := strings.Cut(p, ",")
-		if b64 == "" {
-			b64 = p // plain base64 is fine too
-		}
-		b, err := base64.StdEncoding.DecodeString(b64)
-		if err != nil {
-			return nil, "", err
-		}
-		datas = append(datas, b)
-	}
-	return datas, body.Area, nil
 }

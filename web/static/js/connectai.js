@@ -62,6 +62,16 @@ export async function renderConnect(box) {
       ${made ? `<p class="text-sm font-semibold text-emerald-300">Your new key is in the prompt. Copy it now: it is shown only once.</p>` : ""}
       <button type="button" data-copy="#agent-prompt" class="btn-secondary">📋 Copy the prompt</button>
       <details class="rounded-lg border border-slate-700 p-3 text-sm">
+        <summary class="cursor-pointer font-semibold">Gemini, ChatGPT or Claude chat: connector address</summary>
+        <div class="mt-2 space-y-2 text-slate-300">
+          <p>These apps can't send a web request, but some let you add a <b>custom connector</b> or <b>custom app</b> by address. Then you can send them a recipe photo and they add it here.</p>
+          ${made ? `<input readonly id="agent-mcp" class="input font-mono text-xs" value="${esc(location.origin + "/mcp/" + made)}" aria-label="Connector address">
+            <button type="button" data-copy="#agent-mcp" class="btn-secondary">📋 Copy the address</button>
+            <p class="text-xs text-emerald-300">The key is inside the address. Copy it now: it is shown only once.</p>`
+            : `<p class="text-sm">Make a new key to get the address. The key is inside it, so keep it private.</p>`}
+          <p class="text-xs text-slate-400"><b>Gemini:</b> on a computer, open gemini.google.com → Settings → Connected Apps → Add a custom app, and paste the address. Then it works on your phone too (US, 18+, English, personal account). <b>Claude and ChatGPT:</b> Settings → Connectors → add a custom connector. These steps were not tried yet; if an app asks for a sign-in, tell me.</p>
+        </div></details>
+      <details class="rounded-lg border border-slate-700 p-3 text-sm">
         <summary class="cursor-pointer font-semibold">Using Gemini or an assistant that can't connect?</summary>
         <div class="mt-2 space-y-2 text-slate-300">
           <p>Some assistants can't contact outside websites, so the key won't work with them. They can still read a recipe for you. This prompt has no key in it, so it is safe to save as a skill or paste into a chat.</p>
