@@ -6,7 +6,7 @@ few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were 
 
 ## 1. Where things stand (2026-12-20)
 
-- **Latest release: 0.11.1** (2026-12-20; 0.11.0 added it), Agent connection: Me → Agent connection
+- **Latest release: 0.11.2** (2026-12-20; 0.11.0 added it, 0.11.2 added a plain-words guide on the screen), Agent connection: Me → Agent connection
   makes a per-person key (hash in `api_keys`) and a prompt for any AI assistant. `POST /connect/photos` and
   `/connect/text` add a card to the owner's Read later; `POST /connect/recipe` takes a recipe already put in order; `GET /connect/rules` gives the assistant its rules, and every reply to an assistant points back to it. Tested
   with Go tests and curl on a throwaway server; not tried with a real assistant, a real photo or through the remote
