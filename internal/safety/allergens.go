@@ -23,10 +23,11 @@ var milkNot = []string{"coconut milk", "almond milk", "oat milk", "soy milk", "s
 	"butternut", "butter bean", "butter lettuce", "vegan butter", "plant butter", "vegan cheese", "dairy free",
 	"non dairy", "nondairy", "coconut yogurt", "vegan", "plant based", "dairy free cheese", "dairy free butter",
 	"dairy free milk", "dairy free yogurt", "vegan cream cheese", "vegan sour cream", "vegan yogurt", "non dairy milk",
-	"non dairy creamer", "plant based milk", "plant based butter", "swiss chard", "swiss steak"}
+	"non dairy creamer", "plant based milk", "plant based butter", "swiss chard", "swiss steak", "romano bean"}
 
 var wheatNot = []string{"buckwheat", "buckwheat flour", "soy flour", "peanut flour", "hazelnut flour", "lupin flour", "masa flour",
-	"plantain flour", "tigernut flour", "rice vermicelli", "cauliflower pizza crust", "cellophane noodle", "bean thread noodle",
+	"plantain flour", "tigernut flour", "rice vermicelli", "bean vermicelli", "angel hair slaw", "angel hair coleslaw", "angel hair cabbage",
+	"small shell on", "medium shell on", "jumbo shell on", "cauliflower pizza crust", "cellophane noodle", "bean thread noodle",
 	"sweet potato noodle", "konjac noodle", "rice flour", "almond flour", "coconut flour", "oat flour", "corn flour",
 	"cornflour", "chickpea flour", "gram flour", "cassava flour", "tapioca flour", "potato flour", "sorghum flour",
 	"teff flour", "arrowroot flour", "millet flour", "quinoa flour", "banana flour", "gluten free", "rice noodle",

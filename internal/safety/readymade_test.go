@@ -94,7 +94,9 @@ func TestMadeWithout(t *testing.T) {
 func TestPlainFoodsStayOK(t *testing.T) {
 	for _, c := range [][2]string{{"1 bunch Swiss chard", "milk"}, {"3 cups bread flour", "milk"}, {"2 cups cake flour", "egg"}, {"8 oz oyster mushrooms", "shellfish"},
 		{"1 cup buckwheat flour", "wheat"}, {"8 oz rice vermicelli", "wheat"}, {"12 cupcake liners", "wheat"}, {"2 zucchinis", "wheat"}, {"3 kiwis", "milk"},
-		{"1 butternut squash", "treenut"}, {"1 lb ground beef", "egg"}, {"2 lbs potatoes", "milk"}} {
+		{"1 butternut squash", "treenut"}, {"1 lb ground beef", "egg"}, {"2 lbs potatoes", "milk"},
+		{"1 lb medium shell-on chicken feet", "wheat"}, {"1 lb romano beans", "milk"}, {"1 bag angel hair slaw", "wheat"}, {"2 rice cakes", "milk"},
+		{"1 cup paella rice", "shellfish"}, {"1 lb scalloped potatoes", "shellfish"}} {
 		if got := verdict(c[0], c[1], Allergic); got != OK {
 			t.Errorf("%q for a %s allergy: %s, want ok", c[0], c[1], got)
 		}

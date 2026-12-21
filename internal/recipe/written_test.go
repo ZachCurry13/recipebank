@@ -40,6 +40,16 @@ func TestCleanFlagsUnclearLines(t *testing.T) {
 			t.Errorf("%s: %+v %+v review %v", mark, r.Ingredients, r.Steps, r.NeedsReview)
 		}
 	}
+	// A line nobody could read at all stays, or an ingredient would be missing unnoticed.
+	whole := Recipe{Title: "Dip", Ingredients: []Ingredient{{Line: "[?]"}}, Steps: []Step{{Text: " [unclear] "}}}
+	whole.Clean()
+	whole.Clean() // saved again
+	if len(whole.Ingredients) != 1 || whole.Ingredients[0].Line != "[?]" || !whole.Ingredients[0].Unsure || len(whole.Steps) != 1 || !whole.Steps[0].Unsure {
+		t.Errorf("an unreadable line was dropped: %+v %+v", whole.Ingredients, whole.Steps)
+	}
+	if card, _ := FromText("Dip\nIngredients\n- 1 cup sour cream\n- [?]\nSteps\n1. Mix.\n2. [?]"); len(card.Ingredients) != 2 || !card.Ingredients[1].Unsure || len(card.Steps) != 2 {
+		t.Errorf("an unreadable line on a card was dropped: %+v %+v", card.Ingredients, card.Steps)
+	}
 	r := Recipe{Servings: -3, PrepMin: -10, CookMin: 20}
 	if r.Clean(); r.Servings != 0 || r.PrepMin != 0 || r.TotalMin != 20 {
 		t.Errorf("below zero: %v %v %v", r.Servings, r.PrepMin, r.TotalMin)

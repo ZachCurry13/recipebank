@@ -13,7 +13,7 @@ A check of the whole app: more foods on the allergy lists, right weights in metr
 
 ### 🔌 Agent connection
 - **No computer needed for Gemini and Claude.** They can be connected in the web browser on a phone, so the "email it to yourself" step is gone. The steps for Gemini, Claude and ChatGPT are corrected from their own help pages.
-- **Please connect once more.** This version changes the connector: remove RecipeBank in your assistant, make a new address under Me → Agent connection, and add it again. From now on RecipeBank tells you, on that screen and in the assistant's answer, when your assistant has an older copy.
+- **RecipeBank tells you when to connect again.** An assistant may keep the copy of the connector it made when you connected it, and this version changes the connector. After the next recipe it sends, RecipeBank says so if the copy is old (under Me → Agent connection, and in the assistant's own answer) and shows how to replace it. If nothing is said, your assistant is up to date.
 - **Fewer refusals.** A recipe with times or servings written as "15.0" or "4" was turned away without a reason. Now those are understood, and a refusal says what's wrong.
 - **Unreadable words are flagged.** Assistants now write [?] after what they can't read, and that line shows as "not sure". Before, they wrote [unclear], which RecipeBank didn't notice.
 - **Better duplicate check.** It compares whole words ("Cake" isn't "Chocolate Cake"), knows short titles, and the same recipe sent twice is one card.

@@ -68,7 +68,9 @@ func FromText(text string) (r Recipe, ok bool) {
 				r.Summary = line
 			}
 		case "ing":
-			line = bullet.ReplaceAllString(line, "")
+			if line = bullet.ReplaceAllString(line, ""); line == "" && unsure {
+				line = unread
+			}
 			if strings.HasSuffix(line, ":") && len(line) < 40 {
 				continue // a sub-heading such as "For the sauce:"
 			}
@@ -76,7 +78,10 @@ func FromText(text string) (r Recipe, ok bool) {
 			in.Unsure = unsure
 			r.Ingredients = append(r.Ingredients, in)
 		case "steps":
-			if line = stepNum.ReplaceAllString(bullet.ReplaceAllString(line, ""), ""); line != "" {
+			if line = stepNum.ReplaceAllString(bullet.ReplaceAllString(line, ""), ""); line == "" && unsure {
+				line = unread
+			}
+			if line != "" {
 				r.Steps = append(r.Steps, Step{Text: line, Unsure: unsure})
 			}
 		case "notes":

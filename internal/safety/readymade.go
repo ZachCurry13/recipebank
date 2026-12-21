@@ -106,7 +106,7 @@ var kinds = map[string]bool{"baking": true, "blend": true, "rolled": true, "quic
 // lookAlikes only share a word with something that may have an allergen: an oyster mushroom is a mushroom, and
 // bread flour is flour (still wheat, but no maybe for milk).
 var lookAlikes = compile("oyster mushroom", "oyster cracker", "bread flour", "cake flour", "pastry flour", "bread machine",
-	"pancake syrup", "coconut liquid amino")
+	"pancake syrup", "coconut liquid amino", "rice cake", "paella rice", "gumbo file")
 
 // notFood are things a recipe lists that nobody eats.
 var notFood = compile("cupcake liner", "muffin liner", "cupcake paper", "muffin paper", "cupcake wrapper", "cake board", "cookie bag")

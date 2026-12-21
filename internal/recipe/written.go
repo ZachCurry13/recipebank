@@ -13,13 +13,19 @@ import (
 // outside assistant tends to use.
 var unsureRE = regexp.MustCompile(`(?i)\s*\[\s*(?:\?+|unclear|illegible|unreadable)\s*\]`)
 
+// unread stands for a line nobody could read at all: it must stay, or an ingredient would be missing unnoticed.
+const unread = "[?]"
+
 // CutUnsure takes such marks out of a line and reports whether there were any. The line is then flagged
 // "not sure" instead, so an amount nobody could read never looks certain.
 func CutUnsure(line string) (string, bool) {
 	if !unsureRE.MatchString(line) {
 		return line, false
 	}
-	return strings.TrimSpace(unsureRE.ReplaceAllString(line, "")), true
+	if cut := strings.TrimSpace(unsureRE.ReplaceAllString(line, "")); cut != "" {
+		return cut, true
+	}
+	return unread, true
 }
 
 // WebAddress is u when it's an ordinary web address, else "": it becomes a link, so nothing else may.

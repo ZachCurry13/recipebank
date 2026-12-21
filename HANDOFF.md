@@ -13,11 +13,12 @@ few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were 
     line by line in a test. Before it, the middle level said OK for most of them. It was written from general knowledge
     of US labels, not looked up label by label.
   - Agent connection: `internal/api/mcp_tools.go` holds what assistants copy, with `connectorVersion`; `api_keys.connector`
-    remembers which version each assistant fetched. **This release changes the connector, so everyone connects once more.**
+    remembers which version each assistant fetched. This release changes the connector;
+    an assistant that keeps its old copy still works, and RecipeBank tells the person to connect it again.
   - `RECIPEBANK_TRUST_PROXY` is off by default now; the built-in tunnel is trusted without it (`realIP`).
   - `web/test/` holds the first JavaScript tests, run by `go test ./web`.
-  - **Checked:** all tests, the race detector, govulncheck (nothing the code uses), and the changed screens on a
-    throwaway server at 360 px. **Not checked:** a real Gemini with the new connector, Claude and ChatGPT at all, a
+  - **Checked:** all tests, the race detector, govulncheck (nothing the code uses), the changed screens on a throwaway
+    server at 360 px, and a 0.13.0 database upgraded and then opened by 0.13.0 again. **Not checked:** a real Gemini with the new connector, Claude and ChatGPT at all, a
     real phone, and the service worker in a real browser (only with a stand-in).
 - **Waiting for the owner to decide:** (1) the middle allergy level counts a food nobody named as OK, while the hard rule
   in `CLAUDE.md` says unknown is never OK for a real allergy; only Severe follows it. (2) Vegetable oil and mayonnaise are

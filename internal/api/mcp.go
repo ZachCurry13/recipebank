@@ -114,7 +114,11 @@ func (s *Server) mcpCall(u *store.User, params json.RawMessage) map[string]any {
 // mcpCheck looks for a title, so an assistant can avoid sending a duplicate. Titles only: the key never reads a recipe.
 func (s *Server) mcpCheck(args json.RawMessage) map[string]any {
 	var b struct{ Title string }
-	if json.Unmarshal(args, &b) != nil || len(titleWords(b.Title)) == 0 {
+	if json.Unmarshal(args, &b) != nil {
+		return toolText(true, `send {"title": "…"}`)
+	}
+	want := titleWords(b.Title)
+	if len(want) == 0 {
 		return toolText(true, `send {"title": "…"}`)
 	}
 	saved, err := s.Store.RecipeTitles()
@@ -124,7 +128,7 @@ func (s *Server) mcpCheck(args json.RawMessage) map[string]any {
 	}
 	out := map[string][]string{"already_saved": {}, "waiting_under_read_later": {}}
 	add := func(list, title string) {
-		if len(out[list]) < 5 && sameDish(titleWords(title), titleWords(b.Title)) {
+		if len(out[list]) < 5 && sameDish(titleWords(title), want) {
 			out[list] = append(out[list], title)
 		}
 	}
