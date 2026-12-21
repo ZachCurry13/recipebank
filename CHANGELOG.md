@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.5] - 2026-12-20
+
+### 🔌 Agent connection
+- The Gemini steps no longer ask you to create a skill. The connector alone sends recipes to Read later; the skill only added a shortcut and a fallback, and was not needed in the one real test. A skill you already made keeps working, and you can delete it in Gemini.
+
 ## [0.12.4] - 2026-12-20
 
 ### 🔌 Agent connection

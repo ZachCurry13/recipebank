@@ -3,7 +3,7 @@
 // step 3 is how to use it. The key can do nothing else. See docs/CONNECT.md.
 import { get, post, del } from "./api.js";
 import { $, esc, attempt, toast } from "./ui.js";
-import { prompt, formatter, skillRequest } from "./connectprompts.js";
+import { prompt, formatter } from "./connectprompts.js";
 
 const when = (iso) => (iso ? new Date(iso).toLocaleString() : "");
 const ASSISTANTS = [["gemini", "Gemini"], ["claude", "Claude"], ["chatgpt", "ChatGPT"], ["other", "Another one"]];
@@ -19,9 +19,7 @@ const connect = (name, where, extra = "") => `<ol class="list-decimal space-y-3 
   ${extra}</ol>`;
 
 const STEPS = {
-  gemini: (made) => connect("Gemini", "open <b>gemini.google.com</b> and sign in. Click <b>Settings</b>, then <b>Connected Apps</b> (or <b>Personal Intelligence</b> if you don't see it), then <b>Add a custom app</b>.", `
-    <li>Back in any Gemini chat (your phone is fine), paste this message and send it. Gemini saves a "RecipeBank helper" skill. It has no key in it.
-      ${copyBox("agent-skill", skillRequest, "Copy the skill message", 4)}</li>`)
+  gemini: (made) => connect("Gemini", "open <b>gemini.google.com</b> and sign in. Click <b>Settings</b>, then <b>Connected Apps</b> (or <b>Personal Intelligence</b> if you don't see it), then <b>Add a custom app</b>.")
     + `<p class="mt-2 text-xs text-slate-400">Gemini only offers this for people 18 or older in the US, using a personal Google account with History on, in English.</p>`,
   claude: () => connect("Claude", "open <b>claude.ai</b>, click your name, then <b>Settings</b> → <b>Connectors</b> → <b>Add custom connector</b>.")
     + `<p class="mt-2 text-xs text-slate-400">You may need a paid Claude plan for this.</p>`,
