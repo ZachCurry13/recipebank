@@ -3,6 +3,7 @@
 // this page stayed open ("Reload").
 import { get } from "./api.js";
 import { $ } from "./ui.js";
+import { setBadge } from "./nav.js";
 
 const DISMISS_KEY = "recipebank.dismissedUpdate";
 
@@ -39,11 +40,13 @@ export async function checkForUpdates() {
 
 // watchServerVersion: when the app comes back to the front, and once a minute while it
 // stays open, ask which version the server runs; a different one means this page is out of date.
+// The same answer says how many recipes wait to be checked (the Add tab's badge).
 export function watchServerVersion(loaded) {
   const check = async () => {
     if (document.visibilityState !== "visible") return;
     try {
       const me = await get("/api/me");
+      setBadge(me.ready || 0);
       if (!me.version || me.version === loaded || $("#update-reload")) return;
       banner("RecipeBank was updated.", `<button type="button" id="update-reload" class="btn-secondary min-h-0 px-3 py-1 text-sm">Reload</button>`);
       $("#update-reload").onclick = freshReload;

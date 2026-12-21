@@ -77,6 +77,12 @@ func (s *Store) Laters() ([]Later, error) {
 	return out, nil
 }
 
+// LatersReady counts what waits to be checked and saved.
+func (s *Store) LatersReady() (n int) {
+	_ = s.DB.Get(&n, `SELECT COUNT(*) FROM later WHERE status = 'ready'`)
+	return
+}
+
 // LaterByID finds one item.
 func (s *Store) LaterByID(id int64) (Later, error) {
 	var l Later

@@ -3,6 +3,7 @@
 // saving the new recipe links it to the page or ticks the card off.
 import { get, put, del } from "./api.js";
 import { $, esc, attempt, sheet, toast, canManage } from "./ui.js";
+import { cardDone } from "./nav.js";
 
 const KEY = "rb:pending-source";
 
@@ -27,7 +28,10 @@ export async function afterSave(id) {
   clearPending();
   if (!p) return;
   try {
-    if (p.later) await del(`/api/later/${p.later}`); // read later: off the list now it's saved
+    if (p.later) { // read later: off the list now it's saved
+      await del(`/api/later/${p.later}`);
+      cardDone();
+    }
     if (p.book) await put(`/api/recipes/${id}/book`, { book_id: p.book, page: p.page || "" });
     if (p.pile) await put(`/api/pile/${p.pile}`, { title: p.title, note: p.note || "", done: true, recipe_id: id });
   } catch (e) {

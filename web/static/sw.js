@@ -1,7 +1,7 @@
 // RecipeBank service worker: lets the installed app open offline and start
 // fast. Versioned files (/v/<build>/…) never change, so they're served from
 // the cache; pages are fetched fresh when online. The API is never cached.
-const CACHE = "recipebank-shell-v39";
+const CACHE = "recipebank-shell-v40";
 
 self.addEventListener("install", () => self.skipWaiting());
 
@@ -25,8 +25,12 @@ self.addEventListener("fetch", (e) => {
   }
   if (e.request.mode === "navigate") {
     e.respondWith(fetch(e.request).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put("/", copy));
+      // Only the app itself is kept for opening offline: not a shared recipe or a guest page opened on this
+      // phone, nor the error page a tunnel shows while RecipeBank is down.
+      if (res.ok && url.pathname === "/") {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put("/", copy));
+      }
       return res;
     }).catch(() => caches.match("/")));
   }

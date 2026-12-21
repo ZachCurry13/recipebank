@@ -52,7 +52,7 @@ func (s *Server) handleBugDelete(w http.ResponseWriter, r *http.Request) {
 
 // handleBugPage shows a report to whoever has the link (no sign-in): plain JSON for reading.
 func (s *Server) handleBugPage(w http.ResponseWriter, r *http.Request) {
-	if !s.guestWrites.allow(clientIP(r)) {
+	if !s.guestWrites.allow(remoteHost(r)) {
 		http.Error(w, "too many tries", http.StatusTooManyRequests)
 		return
 	}
@@ -124,7 +124,7 @@ func (s *Server) handleBugListOne(w http.ResponseWriter, r *http.Request) {
 
 // bugAllowed checks the rate limit and the list link; it answers when the request is refused.
 func (s *Server) bugAllowed(w http.ResponseWriter, r *http.Request) bool {
-	if !s.guestWrites.allow(clientIP(r)) {
+	if !s.guestWrites.allow(remoteHost(r)) {
 		http.Error(w, "too many tries", http.StatusTooManyRequests)
 		return false
 	}

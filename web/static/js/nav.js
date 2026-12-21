@@ -3,7 +3,6 @@
 // menu with the rest, so the bar never scrolls. On a phone: a bottom bar with
 // the first five and a More sheet.
 import { $, $$, esc, canManage, sheet, hiddenPages } from "./ui.js";
-import { get } from "./api.js";
 
 const all = () => true;
 
@@ -56,8 +55,6 @@ function showMenu(open) {
 // buildNav shows the pages this person may see, in their order, minus what the
 // house turned off and what they hid from their own menu.
 export function buildNav(user, info) {
-  navUser = user;
-  badgeAt = 0; // the bars are redrawn, so ask again
   const hidden = hiddenPages(user);
   const shown = ([r, , , may]) => may(user) && (ALWAYS.includes(r) || !hidden.includes(r)) &&
     (PAGE_FEATURES[r] || []).every((f) => info?.features?.[f] !== false);
@@ -93,35 +90,37 @@ export function buildNav(user, info) {
       <p class="mt-3 text-xs text-slate-500">Change the order of your pages on <a href="#/profile" class="underline">Me</a>.</p>`);
     $$("a", d).forEach((a) => (a.onclick = () => d.close()));
   };
-  refreshBadge(user);
+  setBadge(badge ?? user?.ready ?? 0); // the bars were redrawn
 }
 
-// refreshBadge shows how many cards wait under Read later (ready to check) on the Add tab, so a recipe an
-// assistant sent is noticed without a notification. It asks at most every 20 seconds.
-let badgeAt = 0, navUser = null;
-export async function refreshBadge(user) {
-  if (!user || !canManage(user) || Date.now() - badgeAt < 20000) return;
-  badgeAt = Date.now();
-  let n = 0;
-  try { n = ((await get("/api/later")).items || []).filter((l) => l.status === "ready").length; } catch { return; }
-  $$('[data-route="add"]').forEach((a) => {
-    let b = a.querySelector(".nav-badge");
+// The Add tab's badge: how many cards under Read later are ready to check, so a recipe an assistant sent is
+// noticed without a notification. The count comes with /api/me (updatebanner.js asks every minute and when the
+// app comes back to the front); pages that change the list set it at once.
+let badge = null;
+export function setBadge(n) {
+  badge = n;
+  const add = '[data-route="add"]', more = $("#more-btn");
+  // Where someone keeps Add under More, the More button carries it.
+  const phone = $(`#mobile-nav ${add}`) || (more?.dataset.more.split(" ").includes("add") ? more : null);
+  const top = $$(`#nav ${add}`);
+  if (top.length && !$(`#nav > ${add}`)) top.push($("#nav-more"));
+  for (const el of [...top, phone]) {
+    if (!el) continue;
+    let b = $(".nav-badge", el);
     if (!b) {
       b = document.createElement("span");
-      const phone = a.closest("#mobile-nav");
-      b.className = `nav-badge chip-unsure ${phone ? "absolute right-1 top-0 px-1.5 py-0 text-[10px] leading-4" : "ml-1"}`;
-      if (phone) a.classList.add("relative");
-      a.append(b);
+      b.className = `nav-badge chip-unsure ${el === phone ? "absolute right-1 top-0 px-1.5 py-0 text-[10px] leading-4" : "ml-1"}`;
+      if (el === phone) el.classList.add("relative");
+      el.append(b);
     }
-    b.textContent = n;
-    b.classList.toggle("hidden", n === 0);
-    b.title = `${n} waiting under Read later`;
-  });
+    b.innerHTML = `${Number(n)}<span class="sr-only"> ready to check</span>`;
+    b.classList.toggle("hidden", !n);
+  }
 }
+export const cardDone = () => setBadge(Math.max(0, (badge || 0) - 1));
 
 // markNav lights up the current page, or More when the page is kept there.
 export function markNav(route) {
-  refreshBadge(navUser);
   $$("[data-route]").forEach((a) => a.classList.toggle("active", a.dataset.route === route));
   const more = $("#more-btn");
   if (more) more.classList.toggle("active", more.dataset.more.split(" ").includes(route));

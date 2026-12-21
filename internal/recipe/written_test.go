@@ -22,6 +22,9 @@ func TestFromTextAssistantLayout(t *testing.T) {
 			t.Errorf("%s: steps %+v notes %q", name, r.Steps, r.Notes)
 		}
 	}
+	if r, _ := FromText("Shared from an app\nTitle: Soup\nIngredients\n1 leek\nSteps\nBoil."); r.Title != "Soup" {
+		t.Errorf("the labeled title lost: %q", r.Title)
+	}
 	if r, _ := FromText("Soup\nServes 4 to 6\nIngredients\n#10 can beans\nMethod\nHeat."); r.Servings != 4 || r.Ingredients[0].Line != "#10 can beans" {
 		t.Errorf("a can size was read as an amount: %+v", r)
 	}

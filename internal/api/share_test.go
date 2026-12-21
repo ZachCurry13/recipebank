@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 // The phone's share menu opens "Add a recipe" with the link (or text) filled in.
@@ -27,6 +29,16 @@ func TestShareTarget(t *testing.T) {
 	}
 	if got := where(url.Values{"title": {"Soup"}, "text": {"Ingredients: water"}}); got != "/#/add?way=text&text="+url.QueryEscape("Soup\nIngredients: water") {
 		t.Fatalf("text: %s", got)
+	}
+	// A whole recipe that mentions its web page is kept as text, not swapped for the page.
+	whole := "Title: Dip\nIngredients:\n- 1 cup sour cream\nSteps:\n1. Mix.\nNotes: from https://example.com/dip"
+	if got := where(url.Values{"text": {whole}}); got != "/#/add?way=text&text="+url.QueryEscape(whole) {
+		t.Fatalf("a whole recipe with a link: %s", got)
+	}
+	// Too long: cut between letters, and it says so.
+	got, _ := url.QueryUnescape(where(url.Values{"text": {strings.Repeat("é", 5000)}}))
+	if !utf8.ValidString(got) || !strings.HasSuffix(got, "Paste the rest.]") {
+		t.Fatalf("a long text: …%s", got[len(got)-80:])
 	}
 	if got := where(url.Values{}); got != "/#/add" {
 		t.Fatalf("nothing: %s", got)

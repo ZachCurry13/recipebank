@@ -205,13 +205,14 @@ function scaler(r, v) {
 
 function source(r, manage) {
   const parts = [];
-  if (r.source_url) parts.push(`<a class="break-all underline" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_url)}</a>`);
+  if (r.source_url) parts.push(/^https?:/i.test(r.source_url) // only a web page may be a link
+    ? `<a class="break-all underline" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_url)}</a>` : esc(r.source_url));
   if (r.source_note) parts.push(esc(r.source_note));
   const photos = (r.source_photos || []).map((p) => `<a href="/api/photos/${esc(p)}" target="_blank" rel="noopener"><img src="/api/photos/${esc(p)}?w=480" alt="The original" class="h-28 rounded-lg object-cover"></a>`).join("");
-  if (!parts.length && !photos) return "";
+  if (!parts.length && !photos && !r.read_by) return "";
   return `<div class="card space-y-2"><h2 class="font-semibold">Where it's from</h2>${parts.map((p) => `<p class="text-sm text-slate-300">${p}</p>`).join("")}
     ${photos ? `<div class="flex flex-wrap gap-2">${photos}</div>` : ""}
-    ${r.read_by ? `<p class="text-xs text-slate-500">Read from the photo by ${esc(r.read_by)}.</p>` : ""}
+    ${r.read_by ? `<p class="text-xs text-slate-500">Read ${photos ? "from the photo " : ""}by ${esc(r.read_by)}.</p>` : ""}
     ${manage && photos ? `<button type="button" data-reread class="btn-secondary">↻ Read the card again</button>` : ""}
     <p class="text-xs text-slate-500">Kept for the family's own use.</p></div>`;
 }

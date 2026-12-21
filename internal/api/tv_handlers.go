@@ -93,7 +93,7 @@ func (s *Server) handleTVPage(w http.ResponseWriter, r *http.Request) {
 // handleTVNew starts a screen: a code to type on the phone, and a secret only
 // this screen keeps, so nobody else can read it by guessing the code.
 func (s *Server) handleTVNew(w http.ResponseWriter, r *http.Request) {
-	if !s.tvNew.allow(clientIP(r)) {
+	if !s.tvNew.allow(remoteHost(r)) {
 		writeErr(w, http.StatusTooManyRequests, "too many screens: wait a few minutes")
 		return
 	}

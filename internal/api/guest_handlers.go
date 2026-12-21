@@ -160,7 +160,7 @@ func (b *guestBody) check() string {
 
 // handleGuestMe adds the guest, or changes what they said (with their key).
 func (s *Server) handleGuestMe(w http.ResponseWriter, r *http.Request) {
-	if !s.guestWrites.allow(clientIP(r)) {
+	if !s.guestWrites.allow(remoteHost(r)) {
 		writeErr(w, http.StatusTooManyRequests, "too many changes: try again in a few minutes")
 		return
 	}
@@ -217,7 +217,7 @@ func (s *Server) handleGuestLeave(w http.ResponseWriter, r *http.Request) {
 
 // handleGuestDish adds what a guest is bringing, with the allergens it has.
 func (s *Server) handleGuestDish(w http.ResponseWriter, r *http.Request) {
-	if !s.guestWrites.allow(clientIP(r)) {
+	if !s.guestWrites.allow(remoteHost(r)) {
 		writeErr(w, http.StatusTooManyRequests, "too many changes: try again in a few minutes")
 		return
 	}

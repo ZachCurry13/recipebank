@@ -17,9 +17,16 @@ var usernameRE = regexp.MustCompile(`^[A-Za-z0-9._-]{2,40}$`)
 type meResponse struct {
 	*store.User
 	Version string `json:"version"`
+	Ready   int    `json:"ready"` // for parents: cards under Read later waiting to be checked (the Add tab's badge)
 }
 
-func (s *Server) me(u *store.User) meResponse { return meResponse{User: u, Version: version.Version} }
+func (s *Server) me(u *store.User) meResponse {
+	m := meResponse{User: u, Version: version.Version}
+	if u.CanManage() {
+		m.Ready = s.Store.LatersReady()
+	}
+	return m
+}
 
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if !s.logins.allow(remoteHost(r)) {

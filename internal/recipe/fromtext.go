@@ -48,8 +48,8 @@ func FromText(text string) (r Recipe, ok bool) {
 		r.NeedsReview = r.NeedsReview || unsure
 		switch part {
 		case "intro":
-			if m := titleLine.FindStringSubmatch(line); m != nil && r.Title == "" {
-				line = m[1]
+			if m := titleLine.FindStringSubmatch(line); m != nil {
+				line, r.Title = m[1], "" // a labeled title beats a first line that was only taken for one
 			}
 			if m := servLine.FindStringSubmatch(line); m != nil && r.Title != "" {
 				if n, err := strconv.ParseFloat(m[1], 64); err == nil && n > 0 && n < 100 {

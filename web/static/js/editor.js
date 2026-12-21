@@ -144,9 +144,9 @@ export function editRecipe(view, r, preview, cardCheck) {
       difficulty: f.difficulty.value,
       protein: f.protein.value.trim().toLowerCase(), heat: Number(f.heat.value), ingredients, steps, notes: f.notes.value,
       storage: f.storage.value, source_url: f.source_url.value.trim(), source_note: f.source_note.value,
-      // A photo recipe stays "check it" until someone ticks that they did.
+      // One an AI read (from a photo, or an assistant's) stays "check it" until someone ticks that they did.
       needs_review: !cardOK && (ingredients.some((i) => i.unsure) || steps.some((s) => s.unsure) ||
-        (r.needs_review && r.source_kind === "photo")),
+        (r.needs_review && (r.source_kind === "photo" || Boolean(r.read_by)))),
     };
     const btn = form.querySelector("button.btn-primary");
     attempt(() => busy(btn, "Saving…", async () => {

@@ -18,7 +18,7 @@ type Config struct {
 	CacheDir      string   // previews that can be made again: /cache when mounted, else <data>/cache
 	AdminUser     string   // bootstrap admin username
 	AdminPassword string   // optional: pre-create the first admin (else set up in the browser)
-	TrustProxy    bool     // honor X-Forwarded-For / CF-Connecting-IP
+	TrustProxy    bool     // believe X-Forwarded-For / CF-Connecting-IP from anywhere (the built-in tunnel's always are)
 	CORSOrigins   []string // allowed cross-origin callers (empty = same-origin only)
 	SessionDays   int      // session lifetime
 }
@@ -29,7 +29,7 @@ func Load() Config {
 		DataDir:       files.DataDir(os.Getenv("RECIPEBANK_DATA_DIR"), "/data", "/config"),
 		AdminUser:     env("RECIPEBANK_ADMIN_USER", "admin"),
 		AdminPassword: os.Getenv("RECIPEBANK_ADMIN_PASSWORD"),
-		TrustProxy:    envBool("RECIPEBANK_TRUST_PROXY", true),
+		TrustProxy:    envBool("RECIPEBANK_TRUST_PROXY", false),
 		CORSOrigins:   splitList(os.Getenv("RECIPEBANK_CORS_ORIGINS")),
 		SessionDays:   envInt("RECIPEBANK_SESSION_DAYS", 30),
 	}

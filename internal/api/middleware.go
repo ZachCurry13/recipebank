@@ -72,12 +72,14 @@ func csrfGuard(next http.Handler) http.Handler {
 	})
 }
 
-// realIP rewrites RemoteAddr from Cloudflare / reverse-proxy headers when the
-// deployment trusts its proxy.
+// realIP rewrites RemoteAddr to the visitor's own address, so limits count each visitor and not the tunnel.
+// Anyone who reaches RecipeBank directly can fake the headers that carry it (and so dodge the sign-in limit), so
+// they are believed only from this same machine, where the built-in tunnel connects from, unless
+// RECIPEBANK_TRUST_PROXY says a proxy elsewhere is the only way in.
 func realIP(trust bool) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if trust {
+			if trust || net.ParseIP(remoteHost(r)).IsLoopback() {
 				if ip := clientIP(r); ip != "" {
 					r.RemoteAddr = net.JoinHostPort(ip, "0")
 				}
@@ -92,9 +94,10 @@ func clientIP(r *http.Request) string {
 		return ip
 	}
 	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		first := strings.TrimSpace(strings.Split(xff, ",")[0])
-		if net.ParseIP(first) != nil {
-			return first
+		// The last one is what the nearest proxy saw; the ones before it are whatever the visitor sent.
+		last := strings.TrimSpace(xff[strings.LastIndex(xff, ",")+1:])
+		if net.ParseIP(last) != nil {
+			return last
 		}
 	}
 	if ip := strings.TrimSpace(r.Header.Get("X-Real-IP")); net.ParseIP(ip) != nil {

@@ -1,19 +1,32 @@
 // "Read it later" (the Add page): a card photo or pasted recipe no AI can
 // read right now waits on a list. RecipeBank reads it in the background when
 // an AI works again; it then shows here (and as a phone notification) ready
-// to check and save. Nothing is saved without being checked.
+// to check and save. What an assistant sends (Me → Agent connection) waits
+// here too. Nothing is saved without being checked.
 import { get, post, del } from "./api.js";
 import { $, $$, esc, attempt, toast } from "./ui.js";
 import { editRecipe } from "./editor.js";
 import { setPending, peekPending, clearPending } from "./booklink.js";
+import { setBadge } from "./nav.js";
 
 const soon = (iso) => {
   const min = Math.round((new Date(iso) - Date.now()) / 60000);
   return min <= 0 ? "any moment now" : min < 90 ? `in ${min} min` : `in about ${Math.round(min / 60)} hours`;
 };
 
+// source is the note kept with a card about where it came from ({} for none).
+function source(it) {
+  try { return JSON.parse(it.source || "{}") || {}; } catch { return {}; }
+}
+
+function whatIs(it) {
+  const photos = `📷 ${it.photos.length > 1 ? `${it.photos.length} photos` : "A card photo"}`;
+  if (source(it).assistant) return it.kind === "photo" ? `${photos} from an assistant` : "🤖 Sent by an assistant";
+  return it.kind === "photo" ? photos : "📋 Pasted text";
+}
+
 function row(it) {
-  const what = it.kind === "photo" ? `📷 ${it.photos.length > 1 ? `${it.photos.length} photos` : "A card photo"}` : "📋 Pasted text";
+  const what = whatIs(it);
   const thumb = it.photos[0] ? `<img src="/api/photos/${esc(it.photos[0])}?w=480" alt="" class="h-12 w-12 shrink-0 rounded object-cover">` : "";
   const by = it.added_by ? ` · added by ${esc(it.added_by)}` : "";
   const rm = `<button type="button" data-later-rm="${it.id}" class="btn-ghost min-h-0 px-2 py-1 text-sm" aria-label="Take it off the list">✕</button>`;
@@ -32,18 +45,19 @@ function row(it) {
 export async function laterList(box, view) {
   const data = await get("/api/later").catch(() => null);
   if (!box.isConnected) return;
-  if (!data?.items.length) return (box.innerHTML = "");
+  if (!data) return;
   const ready = data.items.filter((it) => it.status === "ready").length;
+  setBadge(ready);
+  if (!data.items.length) return (box.innerHTML = "");
+  const waiting = data.items.some((it) => it.status === "waiting");
   box.innerHTML = `<div class="card mb-4 space-y-1"><h2 class="font-semibold">📥 Read later${ready ? ` · ${ready} ready to check` : ""}</h2>
-    <p class="text-xs text-slate-400">Read by themselves when an AI works again.</p>
+    <p class="text-xs text-slate-400">${ready ? "Not in your recipes until you check and save." : ""} ${waiting ? "Waiting ones are read by themselves when an AI works." : ""}</p>
     <ul class="divide-y divide-slate-800">${data.items.map(row).join("")}</ul></div>`;
   const again = () => laterList(box, view);
   $$("[data-later-open]", box).forEach((b) => (b.onclick = () => attempt(async () => {
     const it = data.items.find((x) => String(x.id) === b.dataset.laterOpen);
     const draft = await get(`/api/later/${it.id}`);
-    let from = {};
-    try { from = JSON.parse(it.source || "{}") || {}; } catch { /* kept as it came */ }
-    setPending({ ...from, later: it.id }); // saving takes it off the list (and links its cookbook page or card)
+    setPending({ ...source(it), later: it.id }); // saving takes it off the list (and links its cookbook page or card)
     editRecipe(view, draft.recipe, draft);
   })));
   $$("[data-later-now]", box).forEach((b) => (b.onclick = () => attempt(async () => {
@@ -52,7 +66,8 @@ export async function laterList(box, view) {
     setTimeout(again, 5000);
   })));
   $$("[data-later-rm]", box).forEach((b) => (b.onclick = () => {
-    if (!confirm("Take it off the list? Its photos are deleted with it.")) return;
+    const it = data.items.find((x) => String(x.id) === b.dataset.laterRm);
+    if (!confirm(`Take ${it.title ? `"${it.title}"` : "it"} off the list?${it.photos.length ? " Its photos are deleted with it." : ""}`)) return;
     attempt(async () => { await del(`/api/later/${b.dataset.laterRm}`); again(); });
   }));
 }

@@ -147,6 +147,8 @@ func Check(r *recipe.Recipe, p Person) Verdict {
 		why := "the AI wasn't sure about some lines"
 		if r.SourceKind == "photo" {
 			why = "read from a photo; check it against the card first"
+		} else if r.ReadBy != "" {
+			why = "read by " + r.ReadBy + "; check it against the original first"
 		}
 		rs.add(Unsure, "Not checked yet", why, "", -1)
 	}

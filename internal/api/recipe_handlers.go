@@ -49,7 +49,7 @@ func (s *Server) writeCheckedExtra(w http.ResponseWriter, r *http.Request, rc *r
 	} else {
 		out["needs"], out["kids"] = rc.Needs(), rc.KidsCanHelp()
 	}
-	if rc.NeedsReview && rc.SourceKind == "photo" {
+	if rc.NeedsReview && (rc.SourceKind == "photo" || rc.ReadBy != "") {
 		out["card_check"] = safety.CrossCheck(rc)
 	}
 	if rc.ID > 0 {
