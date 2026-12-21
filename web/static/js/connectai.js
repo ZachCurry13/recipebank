@@ -29,7 +29,7 @@ export async function renderConnect(box) {
           <p>An <b>AI assistant</b> is a chat helper such as Claude, ChatGPT or Gemini. You don't need to build anything: you give it a set of instructions once, and it can then add recipes here for you.</p>
           <ol class="list-decimal space-y-1 pl-5">
             <li>Tap <b>Make my key</b>. The key is like a password that lets the assistant send recipes here, and nothing else.</li>
-            <li>Tap <b>Copy the prompt</b>, open a new chat with your assistant, and paste it as your first message.</li>
+            <li>Tap <b>Copy the prompt</b>, open a new chat with your assistant, and paste it as your first message. Some assistants have a place to keep instructions, which they may call a \"skill\" or similar; you can save the prompt there instead, so you don't paste it each time.</li>
             <li>Then send it a recipe photo or a web link and say "add this to RecipeBank".</li>
             <li>Open <b>Add → Read later</b> here, check the amounts, and save it.</li>
           </ol>
