@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.2] - 2026-12-20
+
+### 🔌 A guided Agent connection
+- **Me → Agent connection is now three steps.** Step 1 makes your connector address (shown once, with a Copy button and a "Send it to myself" button for pasting on a computer). Step 2 asks which assistant you use (Gemini, Claude, ChatGPT or another) and shows only those steps. Step 3 says how to send a recipe and where to check it.
+- The first prompt (with the key) is folded away under "Extra", since only assistants that can send web requests need it.
+- The steps come from each app's help pages and were not tried yet; the screen says so and points to More → Report a bug.
+
 ## [0.12.1] - 2026-12-20
 
 ### 🔌 A connector for AI apps
