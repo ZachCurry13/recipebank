@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.3] - 2026-12-20
+
+### 🔌 Agent connection
+- The "Send it to myself" button did nothing for some phones, so it is gone. The step now says it plainly: copy the address, email it to yourself, open that email on the computer.
+
 ## [0.12.2] - 2026-12-20
 
 ### 🔌 A guided Agent connection

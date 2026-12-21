@@ -14,7 +14,7 @@ const copyBox = (id, text, label, rows = 5) => `<textarea readonly rows="${rows}
 
 // connect: the steps for an assistant that can add a connector by address. addr is the address, or "" when not made now.
 const connect = (name, where, extra = "") => `<ol class="list-decimal space-y-3 pl-5">
-  <li>Send the address to yourself so you can paste it on a computer. <button type="button" data-send class="btn-secondary mt-1">📤 Send it to myself</button></li>
+  <li>You need the address on a computer. Tap <b>Copy the address</b> in step 1, open your email app, write a new email <b>to yourself</b>, paste the address in it and send it. Then open that email on the computer and copy the address from it.</li>
   <li>On a computer, ${where} Paste the address and click <b>Next</b>. If it asks for a sign-in, a client ID or a secret, stop and report a bug.</li>
   ${extra}</ol>`;
 
@@ -59,11 +59,6 @@ export async function renderConnect(box) {
       try { await navigator.clipboard.writeText(t.value); toast("Copied"); } catch { t.select(); document.execCommand("copy"); }
     }));
     box.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => { pick = b.dataset.pick; paint(); }));
-    const send = $("[data-send]", box);
-    if (send) send.onclick = async () => {
-      if (!made) return toast("Make your address in step 1 first", true);
-      try { await navigator.share({ title: "RecipeBank connector address", text: addr }); } catch { try { await navigator.clipboard.writeText(addr); toast("Copied. Paste it into a message to yourself."); } catch { /* the address is in step 1 */ } }
-    };
     $("[data-new]", box).onclick = () => attempt(async () => {
       if (k.has && !confirm("The old address stops working. Make a new one?")) return;
       made = (await post("/api/apikey", {})).key;
