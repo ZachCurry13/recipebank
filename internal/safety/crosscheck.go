@@ -16,10 +16,14 @@ var (
 	// Pans and tools named after food: "grease the muffin tin" isn't muffins.
 	toolWords = compile("muffin pan", "muffin tin", "muffin cup", "cake pan", "cookie sheet", "cookie cutter",
 		"bread pan", "loaf pan", "pie plate", "pie dish", "pie pan", "biscuit cutter", "pastry brush", "pastry bag",
-		"pastry blender", "cake tester", "butter knife", "egg timer")
+		"pastry blender", "cake tester", "butter knife", "egg timer", "eggbeater", "crepe pan", "doughnut pan", "donut pan",
+		"brownie pan", "souffle dish", "elbow grease")
 	// Words for the finished dish rather than an ingredient.
 	dishWords = compile("cake", "cookie", "muffin", "cupcake", "pancake", "waffle", "biscuit", "pastry", "dumpling",
-		"date", "orange", "herb")
+		"date", "orange", "herb", "brownie", "blondie", "doughnut", "donut", "scone", "crepe", "eclair", "strudel", "cheesecake",
+		"shortbread", "gingerbread", "biscotti", "macaron", "macaroon", "souffle", "omelet", "omelette", "pavlova", "croissant",
+		"flatbread", "breadstick", "pizza dough", "pizza crust", "pie shell", "piecrust", "egg roll", "gyoza", "potsticker",
+		"pierogi", "samosa", "empanada", "breaded", "battered", "toffee", "buttercream", "milkshake")
 	// "11/2" on a card is almost always "1 1/2".
 	runTogether = regexp.MustCompile(`(^|\s)([1-9])([1-9]/[2348])(\s|$)`)
 )
@@ -111,7 +115,7 @@ func stepsMention(r *recipe.Recipe, key string, allowed []string) string {
 		return ""
 	}
 	for _, t := range stepSentences(r) {
-		t.mask(a.not)
+		t = a.strip(t)
 		maskAllowed(t, t.clone(), a, allowed)
 		if hit := t.first(a.terms); hit != "" {
 			return hit

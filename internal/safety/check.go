@@ -172,8 +172,7 @@ func checkAllergen(rs *reasons, t text, food, key, sev string, allowed, checked 
 		return
 	}
 	rule := a.Label + " allergy"
-	m := t.clone()
-	m.mask(a.not)
+	m := a.strip(t)
 	maskAllowed(m, t, a, allowed)
 	if hit := m.first(a.terms); hit != "" {
 		rs.add(No, rule, "contains "+strings.ToLower(a.Label), key, line)
@@ -185,6 +184,8 @@ func checkAllergen(rs *reasons, t text, food, key, sev string, allowed, checked 
 	// "May contain" is looked for without what the person may have ("soy
 	// lecithin" isn't a maybe for someone who can have it; "lecithin" still is).
 	mt := t.clone()
+	mt.mask(lookAlikes)
+	mt.mask(notFood)
 	maskAllowed(mt, t, a, allowed)
 	switch {
 	case mt.has(a.maybe):
@@ -232,9 +233,7 @@ func isAllergen(t text, key string) bool {
 	if !ok {
 		return false
 	}
-	m := t.clone()
-	m.mask(a.not)
-	return m.has(a.terms)
+	return a.strip(t).has(a.terms)
 }
 
 // sensitivityWords widens a few common sensitivities to what they cover.

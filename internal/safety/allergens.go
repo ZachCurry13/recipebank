@@ -4,12 +4,14 @@ package safety
 // names), look-alikes that don't ("coconut milk"), and foods that often
 // contain it so the label must be checked.
 type Allergen struct {
-	Key   string  `json:"key"`
-	Label string  `json:"label"`
-	EU    bool    `json:"eu"` // only on the EU's list of 14
-	terms phrases // contains it
-	not   phrases // look-alikes, masked before terms are matched
-	maybe phrases // may contain it: check the label
+	Key   string          `json:"key"`
+	Label string          `json:"label"`
+	EU    bool            `json:"eu"` // only on the EU's list of 14
+	terms phrases         // contains it
+	not   phrases         // look-alikes, masked before terms are matched
+	maybe phrases         // may contain it: check the label
+	free  phrases         // "gluten free": what follows is made without it (readymade.go)
+	own   map[string]bool // every word of terms
 
 	Exceptions []Exception `json:"exceptions,omitempty"` // what some people with this allergy can have (exceptions.go)
 }
@@ -21,9 +23,11 @@ var milkNot = []string{"coconut milk", "almond milk", "oat milk", "soy milk", "s
 	"butternut", "butter bean", "butter lettuce", "vegan butter", "plant butter", "vegan cheese", "dairy free",
 	"non dairy", "nondairy", "coconut yogurt", "vegan", "plant based", "dairy free cheese", "dairy free butter",
 	"dairy free milk", "dairy free yogurt", "vegan cream cheese", "vegan sour cream", "vegan yogurt", "non dairy milk",
-	"non dairy creamer", "plant based milk", "plant based butter"}
+	"non dairy creamer", "plant based milk", "plant based butter", "swiss chard", "swiss steak"}
 
-var wheatNot = []string{"buckwheat", "rice flour", "almond flour", "coconut flour", "oat flour", "corn flour",
+var wheatNot = []string{"buckwheat", "buckwheat flour", "soy flour", "peanut flour", "hazelnut flour", "lupin flour", "masa flour",
+	"plantain flour", "tigernut flour", "rice vermicelli", "cauliflower pizza crust", "cellophane noodle", "bean thread noodle",
+	"sweet potato noodle", "konjac noodle", "rice flour", "almond flour", "coconut flour", "oat flour", "corn flour",
 	"cornflour", "chickpea flour", "gram flour", "cassava flour", "tapioca flour", "potato flour", "sorghum flour",
 	"teff flour", "arrowroot flour", "millet flour", "quinoa flour", "banana flour", "gluten free", "rice noodle",
 	"glass noodle", "zucchini noodle", "shirataki noodle", "kelp noodle", "rice paper", "rice cracker",
@@ -90,7 +94,7 @@ var Allergens = []Allergen{
 	{Key: "soy", Label: "Soy", terms: compile("soy", "soya", "soybean", "soy sauce", "tamari", "shoyu", "tofu",
 		"tempeh", "edamame", "miso", "natto", "soy milk", "soy lecithin", "textured vegetable protein", "tvp",
 		"soy protein", "teriyaki", "hoisin", "ponzu", "yuba"),
-		not: compile("soy free"),
+		not: compile("soy free", "coconut liquid amino"),
 		maybe: compile("lecithin", "bouillon", "stock cube", "margarine", "vegan butter", "chocolate chip", "vegan",
 			"plant based", "veggie burger", "vegetable broth", "bread", "soy free", "worcestershire")},
 	{Key: "sesame", Label: "Sesame", terms: compile("sesame", "sesame oil", "sesame seed", "tahini", "benne",
@@ -127,7 +131,8 @@ var packaged = compile("broth", "stock", "bouillon", "stock cube", "soup", "soup
 	"deli meat", "chocolate", "chocolate chip", "sprinkle", "candy", "cereal", "granola", "mix", "frosting", "icing",
 	"cookie", "cracker", "chip", "store bought", "prepared", "canned soup", "condensed soup", "vegan", "gluten free",
 	"dairy free", "nut free", "egg free", "plant based", "imitation", "jam", "jelly", "salsa", "bouillon cube",
-	"pesto", "curry paste", "gravy", "relish", "margarine", "shortening", "cooking spray", "baking chip")
+	"pesto", "curry paste", "gravy", "relish", "margarine", "shortening", "cooking spray", "baking chip", "creamer", "muesli",
+	"protein powder", "protein bar", "energy bar", "candy bar", "lunch meat", "lunchmeat", "salad kit")
 
 func without(list []string, drop string) []string {
 	out := []string{}

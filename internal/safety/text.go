@@ -12,7 +12,11 @@ import (
 var accents = strings.NewReplacer("é", "e", "è", "e", "ê", "e", "ë", "e", "à", "a", "â", "a", "î", "i", "ï", "i",
 	"ô", "o", "ö", "o", "û", "u", "ü", "u", "ñ", "n", "ç", "c", "’", "'", "‘", "'")
 
-var irregular = map[string]string{"leaves": "leaf", "halves": "half", "loaves": "loaf", "knives": "knife", "chives": "chive"}
+// irregular plurals; the -ie and -che words would otherwise lose a letter ("cookies" read as "cooky").
+var irregular = map[string]string{"leaves": "leaf", "halves": "half", "loaves": "loaf", "knives": "knife", "chives": "chive",
+	"cookies": "cookie", "brownies": "brownie", "blondies": "blondie", "veggies": "veggie", "smoothies": "smoothie", "hoagies": "hoagie",
+	"weenies": "weenie", "bries": "brie", "pierogies": "pierogi", "perogies": "perogi", "quiches": "quiche", "brioches": "brioche",
+	"ganaches": "ganache", "ceviches": "ceviche"}
 
 // words turns text into lower-case, singular words.
 func words(s string) []string {
@@ -44,7 +48,7 @@ func singular(w string) string {
 	case strings.HasSuffix(w, "oes"), strings.HasSuffix(w, "ches"), strings.HasSuffix(w, "shes"),
 		strings.HasSuffix(w, "sses"), strings.HasSuffix(w, "xes"):
 		return w[:len(w)-2]
-	case strings.HasSuffix(w, "ss"), strings.HasSuffix(w, "us"), strings.HasSuffix(w, "is"):
+	case strings.HasSuffix(w, "ss"), strings.HasSuffix(w, "us"):
 		return w
 	case strings.HasSuffix(w, "s"):
 		return w[:len(w)-1]
