@@ -6,12 +6,12 @@ few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were 
 
 ## 1. Where things stand (2026-12-20)
 
-- **Agent connection (branch `feature/connect-ai`, planned 0.11.0, NOT released, NOT on main):** Me → Agent connection
+- **Latest release: 0.11.0** (2026-12-20), Agent connection: Me → Agent connection
   makes a per-person key (hash in `api_keys`) and a prompt for any AI assistant. `POST /connect/photos` and
-  `/connect/text` add a card to the owner's Read later; `GET /connect/rules` gives the assistant its rules. Tested
+  `/connect/text` add a card to the owner's Read later; `POST /connect/recipe` takes a recipe already put in order; `GET /connect/rules` gives the assistant its rules. Tested
   with Go tests and curl on a throwaway server; not tried with a real assistant, a real photo or through the remote
   address. See `docs/CONNECT.md`.
-- **Latest release: 0.10.2** (2026-12-20): Metric view weighs sour cream, mayonnaise, yogurt and more, and
+- **0.10.2** (2026-12-20): Metric view weighs sour cream, mayonnaise, yogurt and more, and
   tablespoons/teaspoons of foods on that list (`web/static/js/cupweights.js`, standard averages). Not seen on a phone.
 - **0.10.1** (2026-12-19): a second amount inside an ingredient name ("fresh or 1 tsp. dried parsley")
   now scales with the recipe, and such lines no longer get a false strict-mode warning. Found by the owner on a phone;
