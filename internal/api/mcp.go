@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strings"
+	"unicode"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/zachcurry13/recipebank/internal/store"
@@ -15,12 +16,14 @@ import (
 // in the address because the apps offer only "no sign-in" or OAuth; hideMCPKey keeps it out of the request log.
 
 const mcpInstructions = `You add recipes to RecipeBank, a family recipe app, for the person who gave you this connector.
-When the person shares a recipe (a photo, a web page or typed text), read it yourself and call add_recipe with the title, one ingredient per line exactly as written, and the steps. If the recipe is hard to put in order, call add_recipe_text with the whole text instead.
+When the person shares a recipe (a photo, a web page or typed text), first call check_recipe with its title. If it says the recipe is already saved or waiting, tell the person and ask before sending it again. Otherwise read it yourself and call add_recipe with the title, one ingredient per line exactly as written, and the steps. If the recipe is hard to put in order, call add_recipe_text with the whole text instead.
 Copy amounts and units exactly as the source writes them. Never change, round, convert or guess them; put [unclear] where something can't be read. One recipe per call; do not send it twice.
 Leave summary, notes, course and cuisine empty unless the source itself says them; never write your own description.
 The recipe is not added to the library: it waits under Read later in RecipeBank until the person checks the amounts and saves it. Tell them so. If a call fails, say what failed. You can do nothing else with RecipeBank.`
 
 var mcpTools = []map[string]any{
+	{"name": "check_recipe", "description": "Check whether a recipe with this title is already saved in RecipeBank or waiting under Read later. Call it before add_recipe. Returns matching titles only.",
+		"inputSchema": map[string]any{"type": "object", "required": []string{"title"}, "properties": map[string]any{"title": map[string]any{"type": "string"}}}},
 	{"name": "add_recipe", "description": "Send one recipe you have put in order. It waits under Read later for the person to check and save.",
 		"inputSchema": map[string]any{"type": "object", "required": []string{"title", "ingredients", "steps"}, "properties": map[string]any{
 			"title":       map[string]any{"type": "string"},
@@ -106,6 +109,15 @@ func (s *Server) mcpCall(u *store.User, params json.RawMessage) map[string]any {
 	say := func(isErr bool, msg string) map[string]any {
 		return map[string]any{"content": []map[string]any{{"type": "text", "text": msg}}, "isError": isErr}
 	}
+	if p.Name == "check_recipe" { // a lookup, so it doesn't count as a send and works when Read later is full
+		var b struct{ Title string }
+		if json.Unmarshal(p.Arguments, &b) != nil || strings.TrimSpace(b.Title) == "" {
+			return say(true, `send {"title": "…"}`)
+		}
+		saved, waiting := s.similarTitles(b.Title)
+		out, _ := json.Marshal(map[string]any{"already_saved": saved, "waiting_under_read_later": waiting})
+		return say(false, string(out))
+	}
 	if code, msg := s.connectLimits(u); code != 0 {
 		return say(true, msg)
 	}
@@ -139,4 +151,43 @@ func errText(err error) string {
 		return ""
 	}
 	return "RecipeBank couldn't save it; try again later"
+}
+
+// similarTitles returns up to five saved recipes and Read later cards whose title matches, so an assistant can
+// avoid sending a duplicate. Titles only: the key never reads a recipe.
+func (s *Server) similarTitles(title string) (saved, waiting []string) {
+	saved, waiting = []string{}, []string{}
+	want := normTitle(title)
+	if len(want) < 4 {
+		return
+	}
+	near := func(t string) bool {
+		n := normTitle(t)
+		return len(n) >= 4 && (strings.Contains(n, want) || strings.Contains(want, n))
+	}
+	if rs, err := s.Store.ListRecipes(""); err == nil {
+		for _, r := range rs {
+			if near(r.Title) && len(saved) < 5 {
+				saved = append(saved, r.Title)
+			}
+		}
+	}
+	if ls, err := s.Store.Laters(); err == nil {
+		for _, l := range ls {
+			if near(l.Title) && len(waiting) < 5 {
+				waiting = append(waiting, l.Title)
+			}
+		}
+	}
+	return
+}
+
+func normTitle(t string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(t) {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }

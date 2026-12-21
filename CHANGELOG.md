@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.13.0] - 2026-12-20
+
+### 🔌 Agent connection
+- **A badge on the Add tab** shows how many cards from Read later are ready to check, so a recipe an assistant sent is noticed without a notification. It refreshes when you open a page and at most every 20 seconds.
+- **The connector can check for duplicates.** A new tool, `check_recipe`, takes a title and returns the titles of saved recipes and Read later cards that match. Assistants are told to call it first and to ask you before sending a recipe that is already there. It returns titles only, never a recipe. Assistants that already added the connector may need it removed and added again to see the new tool.
+
 ## [0.12.5] - 2026-12-20
 
 ### 🔌 Agent connection

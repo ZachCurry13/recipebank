@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -36,7 +37,7 @@ func TestMCPConnector(t *testing.T) {
 		t.Fatalf("a notification: %d", code)
 	}
 	_, list := mcpCall(t, c.base, k.Key, `{"jsonrpc":"2.0","id":2,"method":"tools/list"}`)
-	if tools, _ := list["result"].(map[string]any)["tools"].([]any); len(tools) != 2 {
+	if tools, _ := list["result"].(map[string]any)["tools"].([]any); len(tools) != 3 {
 		t.Fatalf("tools: %+v", list)
 	}
 	_, bad := mcpCall(t, c.base, k.Key, `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"add_recipe","arguments":{"title":"Dip"}}}`)
@@ -51,6 +52,16 @@ func TestMCPConnector(t *testing.T) {
 	_, ok = mcpCall(t, c.base, k.Key, `{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"add_recipe_text","arguments":{"text":"Toast\n2 slices bread"}}}`)
 	if ok["result"].(map[string]any)["isError"] != false {
 		t.Fatalf("add_recipe_text: %+v", ok)
+	}
+	// the duplicate check sees the card just sent (and the case and spacing don't matter), and nothing else
+	_, dup := mcpCall(t, c.base, k.Key, `{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"check_recipe","arguments":{"title":"  onion  DIP "}}}`)
+	text := dup["result"].(map[string]any)["content"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(text, `"waiting_under_read_later":["Onion dip"]`) || !strings.Contains(text, `"already_saved":[]`) {
+		t.Fatalf("check_recipe: %s", text)
+	}
+	_, none := mcpCall(t, c.base, k.Key, `{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"check_recipe","arguments":{"title":"Lemon cake"}}}`)
+	if text := none["result"].(map[string]any)["content"].([]any)[0].(map[string]any)["text"].(string); strings.Contains(text, "Onion") {
+		t.Fatalf("check_recipe matched an unrelated title: %s", text)
 	}
 	_, nope := mcpCall(t, c.base, k.Key, `{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"delete_everything"}}`)
 	if nope["result"].(map[string]any)["isError"] != true {

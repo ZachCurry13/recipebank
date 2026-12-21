@@ -3,6 +3,7 @@
 // menu with the rest, so the bar never scrolls. On a phone: a bottom bar with
 // the first five and a More sheet.
 import { $, $$, esc, canManage, sheet, hiddenPages } from "./ui.js";
+import { get } from "./api.js";
 
 const all = () => true;
 
@@ -55,6 +56,8 @@ function showMenu(open) {
 // buildNav shows the pages this person may see, in their order, minus what the
 // house turned off and what they hid from their own menu.
 export function buildNav(user, info) {
+  navUser = user;
+  badgeAt = 0; // the bars are redrawn, so ask again
   const hidden = hiddenPages(user);
   const shown = ([r, , , may]) => may(user) && (ALWAYS.includes(r) || !hidden.includes(r)) &&
     (PAGE_FEATURES[r] || []).every((f) => info?.features?.[f] !== false);
@@ -90,10 +93,35 @@ export function buildNav(user, info) {
       <p class="mt-3 text-xs text-slate-500">Change the order of your pages on <a href="#/profile" class="underline">Me</a>.</p>`);
     $$("a", d).forEach((a) => (a.onclick = () => d.close()));
   };
+  refreshBadge(user);
+}
+
+// refreshBadge shows how many cards wait under Read later (ready to check) on the Add tab, so a recipe an
+// assistant sent is noticed without a notification. It asks at most every 20 seconds.
+let badgeAt = 0, navUser = null;
+export async function refreshBadge(user) {
+  if (!user || !canManage(user) || Date.now() - badgeAt < 20000) return;
+  badgeAt = Date.now();
+  let n = 0;
+  try { n = ((await get("/api/later")).items || []).filter((l) => l.status === "ready").length; } catch { return; }
+  $$('[data-route="add"]').forEach((a) => {
+    let b = a.querySelector(".nav-badge");
+    if (!b) {
+      b = document.createElement("span");
+      const phone = a.closest("#mobile-nav");
+      b.className = `nav-badge chip-unsure ${phone ? "absolute right-1 top-0 px-1.5 py-0 text-[10px] leading-4" : "ml-1"}`;
+      if (phone) a.classList.add("relative");
+      a.append(b);
+    }
+    b.textContent = n;
+    b.classList.toggle("hidden", n === 0);
+    b.title = `${n} waiting under Read later`;
+  });
 }
 
 // markNav lights up the current page, or More when the page is kept there.
 export function markNav(route) {
+  refreshBadge(navUser);
   $$("[data-route]").forEach((a) => a.classList.toggle("active", a.dataset.route === route));
   const more = $("#more-btn");
   if (more) more.classList.toggle("active", more.dataset.more.split(" ").includes(route));
