@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"fmt"
 	"strings"
 	"time"
 
@@ -84,7 +83,8 @@ func daysUntil(now time.Time, date string) int {
 	return int(d.Sub(n).Hours() / 24)
 }
 
-// tonightMessage says what's planned for dinner and who it doesn't suit.
+// tonightMessage says what's planned for dinner. Who it doesn't suit, and why, stays in the app: a notification
+// shows on a locked phone, and someone's allergy is private.
 func (s *Server) tonightMessage(now time.Time) (push.Message, bool) {
 	date := now.Format(day)
 	pc, err := s.loadPlanContext(date, date)
@@ -101,25 +101,18 @@ func (s *Server) tonightMessage(now time.Time) (push.Message, bool) {
 		if e.Meal != "dinner" {
 			continue
 		}
-		title := e.Title
-		var problems []string
+		title, suits := e.Title, true
 		if e.RecipeID != nil {
 			if rc := s.recipeFor(pc, *e.RecipeID); rc != nil {
 				title = rc.Title
 				for _, p := range diners {
-					if v := safety.Check(rc, p); v.Status != safety.OK && len(v.Reasons) > 0 {
-						word := "not for"
-						if v.Status == safety.Unsure {
-							word = "check for"
-						}
-						problems = append(problems, fmt.Sprintf("%s %s (%s)", word, p.Name, v.Reasons[0].Text))
-					}
+					suits = suits && safety.Check(rc, p).Status == safety.OK
 				}
 			}
 		}
 		body := "Tonight: " + title
-		if len(problems) > 0 {
-			body += ". " + strings.Join(problems, "; ")
+		if !suits {
+			body += ". It may not suit everyone: tap to see."
 		}
 		return push.Message{Title: "🌙 Dinner", Body: body, URL: "/#/tonight", Tag: "tonight"}, true
 	}

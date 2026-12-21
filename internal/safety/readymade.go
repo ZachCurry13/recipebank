@@ -156,15 +156,16 @@ func (ps phrases) with(list []string) phrases {
 func (a Allergen) strip(t text) text {
 	m := t.clone()
 	m.mask(notFood)
+	belongs := func(w string) bool { return !joiners[w] && (a.own[w] || descriptors[w] || kinds[w] || isNumber(w)) }
 	for i, w := range t {
 		for _, p := range a.free.byFirst[w] {
 			if !t.at(i, p) {
 				continue
 			}
-			for j := i + len(p); j < len(t); j++ {
-				if n := t[j]; joiners[n] || !(a.own[n] || descriptors[n] || kinds[n] || isNumber(n)) {
-					break
-				}
+			for j := i + len(p); j < len(t) && belongs(t[j]); j++ { // "gluten-free all-purpose flour"
+				m[j] = ""
+			}
+			for j := i - 1; j >= 0 && belongs(t[j]); j-- { // "flour (gluten-free)"
 				m[j] = ""
 			}
 		}

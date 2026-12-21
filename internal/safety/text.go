@@ -1,7 +1,7 @@
 // Package safety answers "can this person eat (or use) this recipe?" with
 // word lists and rules, never with the AI alone: allergens (with hidden
 // names), diets, dislikes, heat, skin sensitivities, and Home & Care hazards.
-// Unknown is never safe for a real allergy.
+// Unknown is never OK for a severe allergy (Severe, the strict level).
 package safety
 
 import (

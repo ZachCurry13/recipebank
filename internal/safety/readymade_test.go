@@ -78,6 +78,7 @@ func TestMadeWithout(t *testing.T) {
 	for _, c := range []struct{ line, allergen, want string }{
 		{"1 cup gluten-free all-purpose flour", "wheat", Unsure}, {"1 cup gluten free 1-to-1 baking flour", "gluten", Unsure},
 		{"8 gluten-free cookies", "wheat", Unsure}, {"1 gluten-free pizza crust", "wheat", Unsure}, {"4 vegan brownies", "egg", Unsure},
+		{"2 cups flour (gluten-free)", "wheat", Unsure}, {"2 tbsp soy sauce, gluten free", "wheat", Unsure}, {"1 cup yogurt (dairy-free)", "milk", Unsure},
 		{"1 cup dairy-free chocolate chips", "milk", Unsure}, {"1 cup egg-free mayo", "egg", Unsure},
 		{"1 cup gluten-free or plain flour", "wheat", No}, {"gluten-free pasta with soy sauce", "wheat", No}, {"1 cup vegan broth and butter", "milk", No},
 	} {

@@ -213,8 +213,11 @@ func (s *Server) handlePlanDay(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Who []int64 `json:"who"`
 	}
-	if _, err := time.Parse(day, date); err != nil || !readJSON(w, r, &body, 4<<10) {
+	if _, err := time.Parse(day, date); err != nil {
 		writeErr(w, http.StatusBadRequest, "bad date")
+		return
+	}
+	if !readJSON(w, r, &body, 4<<10) {
 		return
 	}
 	if err := s.Store.SetPlanDay(date, body.Who); err != nil {

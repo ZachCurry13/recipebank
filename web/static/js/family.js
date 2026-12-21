@@ -9,7 +9,7 @@ import { allowFields, wireAllowFields, allowFor } from "./allowfields.js";
 const SEVERITY = [
   ["", "No"],
   ["avoid", "Avoid", "Doesn't want it. Only ingredients that clearly contain it count."],
-  ["allergic", "Allergic", "Never. Also flags \"may contain\" and packaged foods, so you check the label."],
+  ["allergic", "Allergic", "Never. Also flags \"may contain\" and packaged foods, so you check the label. A food RecipeBank has never heard of counts as OK."],
   ["severe", "Severe (strict)", "Every ingredient must be a plain food RecipeBank knows, or one whose label a parent checked. Anything unknown shows as \"not sure\"."],
 ];
 const PETS = [["dog", "🐕 Dogs"], ["cat", "🐈 Cats"], ["bird", "🐦 Birds"], ["small", "🐇 Small pets"], ["fish", "🐟 Fish"]];

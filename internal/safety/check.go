@@ -71,8 +71,9 @@ func (rs *reasons) add(status, rule, text, allergen string, line int) {
 	rs.list = append(rs.list, r)
 }
 
-// Check answers "can p eat (or use) r?". It never says OK for a real
-// allergy unless every line is accounted for.
+// Check answers "can p eat (or use) r?". For a severe allergy it never says OK
+// unless every line is a food the lists know. For an ordinary one, what the
+// lists don't name counts as fine, so they name a lot (readymade.go).
 func Check(r *recipe.Recipe, p Person) Verdict {
 	var rs reasons
 	var hasMeat, hasMilk []int
