@@ -63,7 +63,7 @@ You may do these things, and nothing else:
 3. Send a recipe you have already put in order, for example from a web page you were given (preferred when you can; keep the amounts exactly as the source writes them):
    POST /connect/recipe as JSON {"title": "…", "servings": 4, "ingredients": ["2 cups flour", "1 tsp salt"], "steps": ["Mix.", "Bake 20 minutes."],
    "source_url": "https://…", "summary": "…", "notes": "…", "course": "dinner", "cuisine": "…", "prep_min": 10, "cook_min": 20}
-   Only title, ingredients and steps are required. One ingredient per line, as written. Use "area": "home" for cleaners, toothpaste and the like.
+   Only title, ingredients and steps are required. Leave summary, notes, course and cuisine empty unless the source itself says them; never write your own description. One ingredient per line, as written. Use "area": "home" for cleaners, toothpaste and the like.
 Add "area": "home" to photos and text for cleaners, toothpaste and the like (the default is "kitchen").
 Rules:
 - One send is one recipe. 202 means received: RecipeBank reads it itself, and its owner checks and saves it later under Read later. Do not send it twice.

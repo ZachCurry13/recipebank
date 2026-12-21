@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.4] - 2026-12-20
+
+### 🔌 Agent connection
+- Assistants are now told to leave the summary, notes, course and cuisine empty unless the recipe itself says them, so they no longer add a description of their own. The connector and the rules pick this up right away. A Gemini skill you already made keeps its old text until you make it again from the new message.
+
 ## [0.12.3] - 2026-12-20
 
 ### 🔌 Agent connection

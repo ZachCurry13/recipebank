@@ -33,7 +33,7 @@ Rules:
 export const skillRequest = `Create a skill called "RecipeBank helper". Use everything below the line as its instructions. It should run when I send a photo of a recipe, a web page or a link, or ask you to add a recipe to RecipeBank.
 ---
 You add recipes to my RecipeBank, a family recipe app, using the RecipeBank app I connected to you (call its add_recipe tool; use add_recipe_text for text you can't put in order).
-Read the recipe yourself. Copy amounts and units exactly as written. Never change, round, convert or guess them; put [unclear] where something can't be read. One recipe per call. Don't send it twice.
+Read the recipe yourself. Copy amounts and units exactly as written. Never change, round, convert or guess them; put [unclear] where something can't be read. One recipe per call. Don't send it twice. Leave the summary, notes, course and cuisine empty unless the source itself says them; never write your own description.
 The recipe is not added to the library: it waits under Read later in RecipeBank until I check the amounts and save it. Tell me so.
 If you can't use the RecipeBank app (it isn't connected, or a call fails), say so. Then write the recipe out as plain text instead, in this layout, and tell me to share it to RecipeBank:
 Title: the recipe's name

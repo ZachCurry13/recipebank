@@ -17,6 +17,7 @@ import (
 const mcpInstructions = `You add recipes to RecipeBank, a family recipe app, for the person who gave you this connector.
 When the person shares a recipe (a photo, a web page or typed text), read it yourself and call add_recipe with the title, one ingredient per line exactly as written, and the steps. If the recipe is hard to put in order, call add_recipe_text with the whole text instead.
 Copy amounts and units exactly as the source writes them. Never change, round, convert or guess them; put [unclear] where something can't be read. One recipe per call; do not send it twice.
+Leave summary, notes, course and cuisine empty unless the source itself says them; never write your own description.
 The recipe is not added to the library: it waits under Read later in RecipeBank until the person checks the amounts and saves it. Tell them so. If a call fails, say what failed. You can do nothing else with RecipeBank.`
 
 var mcpTools = []map[string]any{
