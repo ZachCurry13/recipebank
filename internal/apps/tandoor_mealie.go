@@ -59,7 +59,7 @@ func tandoorZip(zr *zip.Reader) (Found, error) {
 		return Found{}, errors.New("not a Tandoor recipe")
 	}
 	r := recipe.Recipe{Title: t.Name, Summary: t.Description, Servings: t.Servings, Heat: -1, PrepMin: t.WorkingTime,
-		TotalMin: t.WorkingTime + t.WaitingTime, SourceURL: webAddress(t.SourceURL), SourceNote: "From Tandoor"}
+		TotalMin: t.WorkingTime + t.WaitingTime, SourceURL: recipe.WebAddress(t.SourceURL), SourceNote: "From Tandoor"}
 	if t.ServingsText != "" && t.ServingsText != "servings" {
 		r.YieldText = strings.TrimSpace(fmt.Sprintf("%g %s", t.Servings, t.ServingsText))
 	}

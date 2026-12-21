@@ -84,6 +84,7 @@ func (r *Recipe) Clean() {
 	if r.Rating < 0 || r.Rating > 5 {
 		r.Rating = 0
 	}
+	r.Servings, r.PrepMin, r.CookMin, r.TotalMin = max(0, r.Servings), max(0, r.PrepMin), max(0, r.CookMin), max(0, r.TotalMin)
 	if r.TotalMin == 0 && (r.PrepMin > 0 || r.CookMin > 0) {
 		r.TotalMin = r.PrepMin + r.CookMin
 	}
@@ -100,6 +101,9 @@ func (r *Recipe) Clean() {
 	ings := r.Ingredients[:0]
 	for _, in := range r.Ingredients {
 		in.Line = strings.TrimSpace(in.Line)
+		if cut, marked := CutUnsure(in.Line); marked {
+			in.Line, in.Food, in.Unsure, r.NeedsReview = cut, "", true, true // understood again without the mark
+		}
 		if in.Line == "" && in.Food == "" {
 			continue
 		}
@@ -116,6 +120,9 @@ func (r *Recipe) Clean() {
 	r.Ingredients = ings
 	steps := r.Steps[:0]
 	for _, st := range r.Steps {
+		if cut, marked := CutUnsure(st.Text); marked {
+			st.Text, st.Unsure, r.NeedsReview = cut, true, true
+		}
 		if st.Text = strings.TrimSpace(st.Text); st.Text != "" {
 			steps = append(steps, st)
 		}

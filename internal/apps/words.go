@@ -204,12 +204,3 @@ func by(source string) string {
 	}
 	return ""
 }
-
-// webAddress keeps a source only when it's a web address.
-func webAddress(u string) string {
-	u = strings.TrimSpace(u)
-	if strings.HasPrefix(u, "https://") || strings.HasPrefix(u, "http://") {
-		return u
-	}
-	return ""
-}

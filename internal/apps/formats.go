@@ -33,7 +33,7 @@ func paprikaRecipe(data []byte) (Found, error) {
 	}
 	r := recipe.Recipe{Title: p.Name, Summary: p.Description, Notes: p.Notes, Rating: p.Rating, Heat: -1,
 		PrepMin: minutesOf(p.PrepTime), CookMin: minutesOf(p.CookTime), TotalMin: minutesOf(p.TotalTime),
-		SourceURL: webAddress(p.SourceURL), SourceNote: "From Paprika" + by(p.Source), Course: courseOf(p.Categories)}
+		SourceURL: recipe.WebAddress(p.SourceURL), SourceNote: "From Paprika" + by(p.Source), Course: courseOf(p.Categories)}
 	r.Servings, r.YieldText = servings(p.Servings)
 	r.Ingredients = ingredientLines(strings.Split(p.Ingredients, "\n"))
 	r.Steps = stepLines(p.Directions)
@@ -63,7 +63,7 @@ func genericRecipe(m map[string]any) (recipe.Recipe, bool) {
 	}
 	r := recipe.Recipe{Title: title, Summary: text(get("description")), Heat: -1, SourceNote: "Imported",
 		PrepMin: minutesOf(get("prepTime", "prep_time")), CookMin: minutesOf(get("performTime", "perform_time", "cookTime", "cook_time")),
-		TotalMin: minutesOf(get("totalTime", "total_time")), SourceURL: webAddress(text(get("orgURL", "org_url", "url", "source_url")))}
+		TotalMin: minutesOf(get("totalTime", "total_time")), SourceURL: recipe.WebAddress(text(get("orgURL", "org_url", "url", "source_url")))}
 	r.Servings, r.YieldText = servings(get("recipeServings", "recipe_servings", "recipeYield", "recipe_yield", "servings"))
 	if n, ok := get("rating").(float64); ok && n >= 0 && n <= 5 {
 		r.Rating = int(n + 0.5)

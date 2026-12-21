@@ -36,18 +36,18 @@ If the text has no recipe, reply {"title": ""}.
 ` + recipeJSON
 
 type aiRecipe struct {
-	Title       string  `json:"title"`
-	Summary     string  `json:"summary"`
-	Area        string  `json:"area"`
-	Servings    float64 `json:"servings"`
-	Yield       string  `json:"yield"`
-	PrepMin     int     `json:"prep_min"`
-	CookMin     int     `json:"cook_min"`
-	TotalMin    int     `json:"total_min"`
-	Course      string  `json:"course"`
-	Cuisine     string  `json:"cuisine"`
-	Protein     string  `json:"protein"`
-	Heat        *int    `json:"heat"`
+	Title       string      `json:"title"`
+	Summary     string      `json:"summary"`
+	Area        string      `json:"area"`
+	Servings    recipe.Num  `json:"servings"` // models write 4, 4.0 or "4"
+	Yield       string      `json:"yield"`
+	PrepMin     recipe.Num  `json:"prep_min"`
+	CookMin     recipe.Num  `json:"cook_min"`
+	TotalMin    recipe.Num  `json:"total_min"`
+	Course      string      `json:"course"`
+	Cuisine     string      `json:"cuisine"`
+	Protein     string      `json:"protein"`
+	Heat        *recipe.Num `json:"heat"`
 	Ingredients []struct {
 		Line    string `json:"line"`
 		Section string `json:"section"`
@@ -77,12 +77,12 @@ func ParseRecipe(out string) (recipe.Recipe, error) {
 	if len(a.Ingredients) == 0 && len(a.Steps) == 0 {
 		return recipe.Recipe{}, errors.New("the AI found a title but no ingredients or steps")
 	}
-	r := recipe.Recipe{Title: a.Title, Summary: a.Summary, Area: a.Area, Servings: max(0, a.Servings),
-		YieldText: a.Yield, PrepMin: max(0, a.PrepMin), CookMin: max(0, a.CookMin), TotalMin: max(0, a.TotalMin),
+	r := recipe.Recipe{Title: a.Title, Summary: a.Summary, Area: a.Area, Servings: max(0, float64(a.Servings)),
+		YieldText: a.Yield, PrepMin: a.PrepMin.Int(), CookMin: a.CookMin.Int(), TotalMin: a.TotalMin.Int(),
 		Course: strings.ToLower(strings.TrimSpace(a.Course)), Cuisine: a.Cuisine,
 		Protein: strings.ToLower(strings.TrimSpace(a.Protein)), Heat: -1, Notes: a.Notes, Storage: a.Storage}
 	if a.Heat != nil && *a.Heat >= 0 && *a.Heat <= 5 {
-		r.Heat = *a.Heat
+		r.Heat = a.Heat.Int()
 	}
 	for _, in := range a.Ingredients {
 		p := recipe.ParseLine(in.Line)

@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+
+	"github.com/zachcurry13/recipebank/internal/recipe"
 )
 
 // ReceiptPrompt asks the vision model for what a store receipt bought.
@@ -18,12 +20,12 @@ If the photo isn't a receipt, reply {"items": []}.`
 
 // ReceiptItem is one line of a receipt.
 type ReceiptItem struct {
-	Name  string  `json:"name"`
-	Brand string  `json:"brand"`
-	Qty   float64 `json:"qty"`
-	Size  string  `json:"size"`
-	Price float64 `json:"price"`
-	Area  string  `json:"area"`
+	Name  string     `json:"name"`
+	Brand string     `json:"brand"`
+	Qty   recipe.Num `json:"qty"`
+	Size  string     `json:"size"`
+	Price recipe.Num `json:"price"` // a number, or "$3.99"
+	Area  string     `json:"area"`
 }
 
 // ParseReceipt reads the answer: at most 80 sensible lines.
