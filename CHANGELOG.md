@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.1] - 2026-12-20
+
+### 🔌 A connector for AI apps
+- **"Copy as a skill request (Gemini)".** One message you paste into a Gemini chat: Gemini creates a "RecipeBank helper" skill from it. It has no key or address in it, so there is nothing secret to save. It tells Gemini to add recipes through the RecipeBank connector, to copy amounts exactly, and, if the connector isn't available, to write the recipe out as plain text for you to share to RecipeBank. Whether a skill can use a connected app is not confirmed.
+
 ## [0.12.0] - 2026-12-20
 
 ### 🔌 A connector for AI apps

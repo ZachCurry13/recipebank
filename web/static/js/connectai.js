@@ -33,6 +33,22 @@ Rules:
 - If something is hard to read, write [unclear] there instead of guessing.
 - One recipe per answer. No comments before or after it.`;
 
+// skillRequest is one chat message that asks Gemini to create the skill itself (no key, no address in it:
+// the connector, once added in Gemini's settings, is what reaches RecipeBank).
+const skillRequest = `Create a skill called "RecipeBank helper". Use everything below the line as its instructions. It should run when I send a photo of a recipe, a web page or a link, or ask you to add a recipe to RecipeBank.
+---
+You add recipes to my RecipeBank, a family recipe app, using the RecipeBank app I connected to you (call its add_recipe tool; use add_recipe_text for text you can't put in order).
+Read the recipe yourself. Copy amounts and units exactly as written. Never change, round, convert or guess them; put [unclear] where something can't be read. One recipe per call. Don't send it twice.
+The recipe is not added to the library: it waits under Read later in RecipeBank until I check the amounts and save it. Tell me so.
+If you can't use the RecipeBank app (it isn't connected, or a call fails), say so. Then write the recipe out as plain text instead, in this layout, and tell me to share it to RecipeBank:
+Title: the recipe's name
+Serves: the number, if shown
+Ingredients:
+- one ingredient per line, with its amount exactly as written
+Steps:
+1. one step per line
+Never invent an amount.`;
+
 export async function renderConnect(box) {
   const paint = async (made) => {
     const k = await get("/api/apikey");
@@ -69,6 +85,10 @@ export async function renderConnect(box) {
             <button type="button" data-copy="#agent-mcp" class="btn-secondary">📋 Copy the address</button>
             <p class="text-xs text-emerald-300">The key is inside the address. Copy it now: it is shown only once.</p>`
             : `<p class="text-sm">Make a new key to get the address. The key is inside it, so keep it private.</p>`}
+          <label class="block"><span class="label">Gemini: create the skill from a chat message</span>
+            <textarea readonly rows="6" id="agent-skill" class="input font-mono text-xs">${esc(skillRequest)}</textarea></label>
+          <button type="button" data-copy="#agent-skill" class="btn-secondary">📋 Copy as a skill request (Gemini)</button>
+          <p class="text-xs text-slate-400">Paste it into a Gemini chat: Gemini makes the skill and saves it on its Skills page. It has no key in it. It only helps once the connector above is added; whether a skill can use a connected app is not confirmed.</p>
           <p class="text-xs text-slate-400"><b>Gemini:</b> on a computer, open gemini.google.com → Settings → Connected Apps → Add a custom app, and paste the address. Then it works on your phone too (US, 18+, English, personal account). <b>Claude and ChatGPT:</b> Settings → Connectors → add a custom connector. These steps were not tried yet; if an app asks for a sign-in, tell me.</p>
         </div></details>
       <details class="rounded-lg border border-slate-700 p-3 text-sm">
