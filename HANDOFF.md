@@ -6,9 +6,8 @@ few hours' gap, and `git fetch` first.** The plans for 0.2 to 0.9, as they were 
 
 ## 1. Where things stand (2026-12-21)
 
-- **Latest release: 0.13.0** (2026-12-20). `main` is at its release commit.
-- **Not released, not pushed: branch `fix/review-2026-12-21`, planned as 0.14.0.** A bug and consistency review of the
-  whole app that the owner asked for. What changed is in `CHANGELOG.md`; the parts worth knowing:
+- **Latest release: 0.14.0** (2026-12-21), a bug and consistency review of the whole app that the owner asked for. What
+  changed is in `CHANGELOG.md`; the parts worth knowing:
   - Allergies: `internal/safety/readymade.go` is a table of ready-made foods (what each has, what it may have), checked
     line by line in a test. Before it, the middle level said OK for most of them. It was written from general knowledge
     of US labels, not looked up label by label.
@@ -139,8 +138,9 @@ wanted), Mealie/Tandoor/Paprika imports (to review with the user), Google Cast, 
 0. Ideas from the photo test, not built: have the reader mark an amount it is unsure of (it never used `[?]`);
    a second reading pass on fractions and units; try a bigger or different model; test real phone photos of the
    family's own cards with `cmd/photoeval`.
-1. The owner decides on releasing 0.14.0 and on the open questions in section 1, then updates, connects Gemini again and
-   sends one recipe with a cooking time on it. Fixes go out from a `fix/...` branch off `main`.
+1. The owner updates to 0.14.0 and sends one recipe with a cooking time on it through Gemini (connecting again if
+   RecipeBank says so), and decides on the open questions in section 1. Fixes go out from a `fix/...` branch off `main`.
+   Asked for next: a picture of the finished dish for recipes an assistant sends.
 2. Not tried for real yet (need a real AI or an https address on a phone): the fridge photo, the dish photo, AI
    substitutes, two-step card reading with a big model, nutrition beyond flour (DEMO_KEY's hourly limit), live camera
    scanning, notifications, voice, the Android share target, and the import formats (need real export files).
